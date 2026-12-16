@@ -2,6 +2,7 @@
 import type { CollectionEntry } from 'astro:content';
 import { memberName } from '../lib/data';
 import { path } from '../lib/site';
+import Route from './Route.astro';
 import Stats from './Stats.astro';
 
 interface Props { project: CollectionEntry<'projects'>; level?: 'h2' | 'h3' }
@@ -13,7 +14,8 @@ const p = project.data;
   <div class="main">
     <Title><a href={path(`/projects/${project.id}/`)}>{p.title}</a></Title>
     <p>{p.summary}</p>
-    <p class="soft">Από {p.makers.map((m) => memberName(m.id)).join(', ')}</p>
+    <p class="soft">Από {p.makers.map((m) => memberName(m.id)).join(', ')}{p.origin && `. Ξεκίνησε ως: ${p.origin}`}</p>
+    {p.goal === 'Startup' && <Route status={p.status} />}
     {p.example && <span class="sample">παράδειγμα</span>}
   </div>
   <div class="side">

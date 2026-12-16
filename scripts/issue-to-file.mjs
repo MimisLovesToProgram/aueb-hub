@@ -26,12 +26,22 @@ const slug = (s) =>
   s.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/[α-ω]/g, (c) => GREEK[c] ?? c)
     .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 50).replace(/-$/, '');
 
+// Φόρμες πριν ανοίξει το hub σε κάθε σχολή δεν είχαν αυτό το πεδίο: ήταν όλες από το ΟΠΑ.
+function university() {
+  if (!fields.has('Πανεπιστήμιο')) return 'Οικονομικό Πανεπιστήμιο Αθηνών (ΟΠΑ)';
+  if (text('Πανεπιστήμιο') !== 'Άλλο') return text('Πανεπιστήμιο');
+  const other = text('Άλλο πανεπιστήμιο');
+  if (!other) throw new Error('Διάλεξες «Άλλο» πανεπιστήμιο. Γράψε ποιο στο επόμενο πεδίο.');
+  return other;
+}
+
 function member() {
   return {
     path: `members/${user}.yml`,
     title: `Μέλος: ${user}`,
     data: {
       name: text('Όνομα'),
+      university: university(),
       department: text('Τμήμα'),
       year: text('Έτος'),
       skills: items('Τι ξέρεις να κάνεις', /[,\n]/),
@@ -83,7 +93,9 @@ function project() {
     data: {
       title,
       summary: text('Τι κάνει'),
-      status: text('Κατάσταση'),
+      status: text('Κατάσταση')?.replace('Σε λειτουργία', 'Πρώτοι χρήστες'), // παλιά ονομασία
+      origin: text('Πώς ξεκίνησε'),
+      goal: text('Πού θέλεις να φτάσει'),
       makers: [...new Set([user, ...items('Ποιοι άλλοι το φτιάχνουν', /[,\s]+/).map((m) => m.replace(/^@/, '').toLowerCase())])],
       repo: repoName(text('Repo')),
       demo: url(text('Demo')),

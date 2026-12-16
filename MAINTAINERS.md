@@ -117,7 +117,7 @@ teams:
 | `scripts/issue-to-file.mjs` | Κάνει τη φόρμα αρχείο |
 | `.github/workflows/` | Έλεγχος, δημοσίευση, φόρμα σε PR |
 
-Αν αλλάξεις τίτλο πεδίου ή επιλογή σε φόρμα, άλλαξέ το και στο `scripts/issue-to-file.mjs`, και για τμήματα ή έτη στο `src/content.config.ts`.
+Αν αλλάξεις τίτλο πεδίου ή επιλογή σε φόρμα, άλλαξέ το και στο `scripts/issue-to-file.mjs`, και για έτη, στάδια ή στόχους στο `src/content.config.ts`.
 
 ## Αν κάτι δεν πάει καλά
 

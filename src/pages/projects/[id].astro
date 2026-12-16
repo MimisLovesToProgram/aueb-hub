@@ -3,6 +3,7 @@ import { render } from 'astro:content';
 import Panel from '../../components/Panel.astro';
 import Base from '../../layouts/Base.astro';
 import Opening from '../../components/Opening.astro';
+import Route from '../../components/Route.astro';
 import Stats from '../../components/Stats.astro';
 import { memberName, openings, projects } from '../../lib/data';
 import { path } from '../../lib/site';
@@ -19,6 +20,7 @@ const related = openings.filter((o) => o.data.project?.id === project.id);
   <div class="page">
     <Panel title={p.title} level="h1" cmd="cat project.md"><div class="intro">
       <p class="lede">{p.summary}</p>
+      {p.goal === 'Startup' && <Route status={p.status} />}
       {p.example && <span class="sample">παράδειγμα</span>}
       {(p.demo || p.repo) && (
         <div class="actions">
@@ -33,7 +35,7 @@ const related = openings.filter((o) => o.data.project?.id === project.id);
         <div><h2>Ποιοι το φτιάχνουν</h2>
           <ul>{p.makers.map((m) => <li><a href={path(`/members/#${m.id}`)}>{memberName(m.id)}</a></li>)}</ul></div>
         {p.helpWanted.length > 0 && <div><h2>Ζητάει βοήθεια</h2><ul class="dots">{p.helpWanted.map((h) => <li>{h}</li>)}</ul></div>}
-        <div><h2>Κατάσταση</h2><p>{p.status}</p>{p.repo && <Stats repo={p.repo} />}</div>
+        <div><h2>Κατάσταση</h2><p>{p.status}</p>{p.origin && <p>Ξεκίνησε ως: {p.origin}</p>}{p.goal && <p>Στόχος: {p.goal}</p>}{p.repo && <Stats repo={p.repo} />}</div>
         <div><h2>Εργαλεία</h2><p>{p.tags.join(', ')}</p></div>
       </aside>
     </div>

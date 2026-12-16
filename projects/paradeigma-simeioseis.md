@@ -2,6 +2,8 @@
 title: Σημειώσεις μαζί
 summary: Κοινόχρηστες σημειώσεις ανά μάθημα, όπου όποιος βρίσκει λάθος προτείνει διόρθωση.
 status: Ιδέα
+origin: Εργασία μαθήματος
+goal: Startup
 makers: [paradeigma-nikos]
 tags: [Έρευνα χρηστών, Web]
 helpWanted: [Κάποιος που ξέρει backend]

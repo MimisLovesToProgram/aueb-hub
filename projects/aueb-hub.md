@@ -1,7 +1,8 @@
 ---
 title: aueb hub
-summary: Αυτό το site. Δείχνει τι φτιάχνουν οι φοιτητές του ΟΠΑ και ποιες ομάδες ψάχνουν άτομα.
+summary: Αυτό το site. Δείχνει τι φτιάχνουν οι φοιτητές και ποιες ομάδες ψάχνουν άτομα.
 status: Σε εξέλιξη
+origin: Προσωπικό project
 makers: [paradeigma-anna, paradeigma-eleni]
 repo: teo3670/aueb-hub
 tags: [Astro, TypeScript, GitHub Actions]

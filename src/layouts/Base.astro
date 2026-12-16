@@ -14,9 +14,9 @@ import { daysUntil, startsAt, upcoming } from '../lib/data';
 interface Props { title?: string; description?: string }
 const {
   title,
-  description = 'Φοιτητές του ΟΠΑ που φτιάχνουν δικά τους projects και ψάχνουν ομάδα για startup ή hackathon.',
+  description = 'Βάση για φοιτητικά projects από κάθε πανεπιστήμιο: βρες ομάδα και πήγαινε μια εργασία μέχρι τη startup.',
 } = Astro.props;
-const fullTitle = title ? `${title} | aueb hub` : 'aueb hub: βρες ομάδα για το project σου';
+const fullTitle = title ? `${title} | aueb hub` : 'aueb hub: από εργασία σε startup';
 const nav: [href: string, label: string][] = [
   ['/openings/', 'Αγγελίες'],
   ['/projects/', 'Projects'],
@@ -101,7 +101,7 @@ const inPeople = people.some(([href]) => current(href));
     {here !== path('/') && <Strips strips={[calls]} />}
     <footer class="deep">
       <div class="row">
-        <p>Ανεξάρτητη πρωτοβουλία φοιτητών. Δεν είναι επίσημη σελίδα του Οικονομικού Πανεπιστημίου Αθηνών.</p>
+        <p>Ανεξάρτητη πρωτοβουλία φοιτητών, ανοιχτή σε κάθε σχολή. Δεν είναι επίσημη σελίδα του ΟΠΑ ή άλλου πανεπιστημίου.</p>
         <p class="links"><a href={REPO_URL}>Ο κώδικας στο GitHub</a> <a href={`${REPO_URL}/issues/new`}>Επικοινωνία</a> <button type="button" class="motion" hidden></button></p>
       </div>
     </footer>
