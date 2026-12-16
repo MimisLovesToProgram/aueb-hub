@@ -1,0 +1,13 @@
+name: Γιώργος Σκαμαγκούλης
+department: Διοικητικής Επιστήμης και Τεχνολογίας
+year: 2ο έτος
+skills:
+  - Javascript
+  - React
+  - Html
+  - Java
+  - SQL
+github: georskamagkoulis
+linkedin: https://www.linkedin.com/in/georgios-skamagkoulis-899566389/
+repos:
+  - georskamagkoulis/bookingSystem
