@@ -11,17 +11,17 @@ const people = members.map((m) => ({
 const groups: { role: Role; title: string; about: string; tone: 'deep' | 'dark' | 'mint'; empty: string }[] = [
   { role: 'founder', title: 'Ιδρυτικά μέλη', about: 'Ξεκίνησαν το aueb hub και αποφασίζουν για την πορεία του.', tone: 'dark', empty: '' },
   { role: 'moderator', title: 'Moderators', about: 'Ελέγχουν και εγκρίνουν νέα μέλη, projects και αγγελίες.', tone: 'deep', empty: 'Δεν έχουν οριστεί ακόμα.' },
-  { role: 'member', title: 'Μέλη της κοινότητας', about: 'Φοιτητές και απόφοιτοι από κάθε τμήμα που φτιάχνουν ή ψάχνουν ομάδα.', tone: 'mint', empty: 'Η επόμενη θέση είναι δική σου.' },
+  { role: 'member', title: 'Μέλη της κοινότητας', about: 'Φοιτητές και απόφοιτοι από κάθε σχολή που φτιάχνουν ή ψάχνουν ομάδα.', tone: 'mint', empty: 'Η επόμενη θέση είναι δική σου.' },
 ];
 ---
 <Base title="Μέλη">
   <div class="page">
     <Panel title="Μέλη" level="h1" cmd="ls meli/"><div class="intro">
-      <p class="lede">Από κάθε τμήμα, όχι μόνο όσοι γράφουν κώδικα.</p>
+      <p class="lede">Από κάθε πανεπιστήμιο και τμήμα, όχι μόνο όσοι γράφουν κώδικα.</p>
       <a class="button" href={path('/join/')}>Γίνε μέλος</a>
     </div></Panel>
     <div class="search plate" hidden>
-      <label for="q">Ψάξε με δεξιότητα, τμήμα, όνομα ή ρόλο</label>
+      <label for="q">Ψάξε με δεξιότητα, πανεπιστήμιο, τμήμα ή όνομα</label>
       <div><span aria-hidden="true">grep</span><input id="q" type="text" autocomplete="off" spellcheck="false" /></div>
     </div>
     <div class="none plate empty" role="status" hidden>
@@ -38,10 +38,11 @@ const groups: { role: Role; title: string; about: string; tone: 'deep' | 'dark' 
             {list.length > 0 ? (
           <ul>
             {list.map(({ id, data: m, made }) => (
-              <li id={id} data-member={[m.name, m.department, m.year, ROLE_NAMES[role], ...m.skills].join(' ')}>
+              <li id={id} data-member={[m.name, m.university, m.department, m.year, ROLE_NAMES[role], ...m.skills].join(' ')}>
                 <div>
                   <h3>{m.name}</h3>
                   <p class="soft">{m.year}, {m.department}</p>
+                  <p class="soft">{m.university}</p>
                   {m.example && <span class="sample">παράδειγμα</span>}
                 </div>
                 <div>

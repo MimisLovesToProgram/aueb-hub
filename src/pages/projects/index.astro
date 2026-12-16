@@ -8,7 +8,7 @@ import { formUrl } from '../../lib/site';
 <Base title="Projects">
   <div class="page">
     <Panel title="Projects" level="h1" cmd="ls projects/"><div class="intro">
-      <p class="lede">Πρώτα όσα ζητάνε βοήθεια. Δεν χρειάζεται να είναι τελειωμένο το δικό σου για να μπει.</p>
+      <p class="lede">Εργασίες, πτυχιακές και ιδέες που προχωρούν. Πρώτα όσα ζητάνε βοήθεια. Δεν χρειάζεται να είναι τελειωμένο το δικό σου για να μπει.</p>
       <a class="button" href={formUrl('project')}>Πρόσθεσε το project σου</a>
     </div></Panel>
     <ul>{projects.map((p) => <ProjectItem project={p} level="h2" />)}</ul>

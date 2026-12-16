@@ -1,0 +1,20 @@
+---
+// Η διαδρομή ενός project που θέλει να γίνει startup, με σημειωμένο το σημείο όπου βρίσκεται.
+import { STAGES } from '../lib/stages';
+interface Props { status: string }
+const at = STAGES.findIndex((s) => s === Astro.props.status);
+---
+{at >= 0 && (
+  <ol class="route mono" aria-label="Διαδρομή προς startup">
+    {STAGES.map((stage, i) => (
+      <li class:list={{ done: i <= at }} aria-current={i === at ? 'step' : undefined}>{stage}</li>
+    ))}
+  </ol>
+)}
+
+<style>
+  .route { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; width: 100%; margin: 0; padding: 0; list-style: none; font-size: 0.8125rem; line-height: 1.25; color: var(--dim); }
+  li::before { content: ''; display: block; height: 0.8rem; margin-bottom: 0.35rem; border: 1px solid var(--accent); clip-path: polygon(0 0, calc(100% - 0.4rem) 0, 100% 50%, calc(100% - 0.4rem) 100%, 0 100%); background: linear-gradient(var(--line) 0 0); }
+  .done::before { background: var(--accent); }
+  [aria-current] { color: var(--strong); font-weight: 700; }
+</style>

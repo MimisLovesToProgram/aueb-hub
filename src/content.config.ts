@@ -1,19 +1,9 @@
 import { defineCollection, reference } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { STAGES } from './lib/stages';
 
-const DEPARTMENTS = [
-  'Πληροφορικής',
-  'Στατιστικής',
-  'Διοικητικής Επιστήμης και Τεχνολογίας',
-  'Οικονομικής Επιστήμης',
-  'Διεθνών και Ευρωπαϊκών Οικονομικών Σπουδών',
-  'Οργάνωσης και Διοίκησης Επιχειρήσεων',
-  'Λογιστικής και Χρηματοοικονομικής',
-  'Μάρκετινγκ και Επικοινωνίας',
-] as const;
-
-const YEARS = ['1ο έτος', '2ο έτος', '3ο έτος', '4ο έτος', 'Επί πτυχίω', 'Μεταπτυχιακό', 'Διδακτορικό', 'Απόφοιτος'] as const;
+const YEARS = ['1ο έτος', '2ο έτος', '3ο έτος', '4ο έτος', '5ο έτος', '6ο έτος', 'Επί πτυχίω', 'Μεταπτυχιακό', 'Διδακτορικό', 'Απόφοιτος'] as const;
 
 // Μόνο https: έτσι δεν περνάει σύνδεσμος τύπου javascript: μέσα από ένα PR.
 const link = z.string().regex(/^https:\/\/\S+$/, 'Ο σύνδεσμος πρέπει να ξεκινά με https://');
@@ -29,7 +19,8 @@ const members = defineCollection({
   loader: glob({ pattern: '*.yml', base: './members' }),
   schema: z.strictObject({
     name: z.string().min(2).max(60),
-    department: z.enum(DEPARTMENTS),
+    university: z.string().min(2).max(80),
+    department: z.string().min(2).max(80),
     year: z.enum(YEARS),
     skills: z.array(z.string().max(30)).min(1).max(8),
     lookingFor: z.string().max(140).optional(),
@@ -46,7 +37,9 @@ const projects = defineCollection({
   schema: z.strictObject({
     title: z.string().min(2).max(60),
     summary: z.string().min(20).max(180),
-    status: z.enum(['Ιδέα', 'Σε εξέλιξη', 'Σε λειτουργία', 'Ολοκληρωμένο']),
+    status: z.enum([...STAGES, 'Ολοκληρωμένο']),
+    origin: z.enum(['Εργασία μαθήματος', 'Πτυχιακή ή διπλωματική', 'Έρευνα', 'Hackathon', 'Προσωπικό project']).optional(),
+    goal: z.enum(['Startup', 'Open source', 'Μάθηση']).optional(),
     makers: z.array(reference('members')).min(1),
     repo: repo.optional(),
     demo: link.optional(),

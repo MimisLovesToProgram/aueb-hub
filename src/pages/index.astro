@@ -9,12 +9,19 @@ import Prompt from '../components/Prompt.astro';
 import Rain from '../components/Rain.astro';
 import Terminal from '../components/Terminal.astro';
 import { formatDate, memberName, members, openings, projects, upcoming } from '../lib/data';
+import { STAGES } from '../lib/stages';
 import { formUrl, path } from '../lib/site';
 
 const next = upcoming.find((e) => !e.data.example)?.data;
 const real = projects.filter((p) => !p.data.example).slice(0, 4).map((p) => p.data.title);
+const steps: { title: string; text: string; href: string; link: string }[] = [
+  { title: STAGES[0], text: 'Βάλε την εργασία ή την πτυχιακή σου όπως είναι. Γράψε τι πρόβλημα λύνει και για ποιον.', href: formUrl('project'), link: 'Πρόσθεσε project' },
+  { title: STAGES[1], text: 'Βρες όσους σου λείπουν, και από άλλες σχολές: κώδικα, design, νούμερα, πωλήσεις.', href: formUrl('opening'), link: 'Βάλε αγγελία' },
+  { title: STAGES[2], text: 'Δώσ’ το σε ανθρώπους εκτός παρέας και άκου τι λένε. Δείξ’ το σε events και hackathons.', href: path('/events/'), link: 'Δες τα events' },
+  { title: STAGES[3], text: 'Συμφωνήστε γραπτά ποιος έχει τι. Αν βγήκε από εργαστήριο ή πτυχιακή, ρωτήστε πρώτα τη σχολή για τα δικαιώματα.', href: path('/projects/'), link: 'Δες ποιοι προχωρούν' },
+];
 const strips = [
-  { href: path('/openings/'), label: 'Αγγελίες: βρες ομάδα', words: ['Βρες ομάδα', 'startup', 'hackathon', 'project'] },
+  { href: path('/openings/'), label: 'Αγγελίες: βρες ομάδα', words: ['Βρες ομάδα', 'συνιδρυτές', 'startup', 'hackathon'] },
   { href: path('/events/'), label: next ? `Επόμενο event: ${next.title}` : 'Events', words: next ? [next.title, formatDate(next.date), next.place, next.kind] : ['Hackathons', 'Βραδιές κώδικα'] },
   { href: path('/projects/'), label: 'Projects', words: real.length ? ['Projects', ...real] : ['Φτιάξε κάτι', 'Δείξε το'] },
 ];
@@ -32,17 +39,17 @@ const boot = [
     <section class="panel">
       <div class="bar deep hero holo">
         <Rain inside />
-        <Prompt cmd="./vres-omada" />
-        <h1 class="plain">Βρες <span class="pixel holo-text">ομάδα</span> για το <span class="hollow">project</span> σου στο ΟΠΑ.</h1>
+        <Prompt cmd="git push startup" />
+        <h1 class="plain">Κάνε την <span class="hollow">εργασία</span> σου <span class="pixel holo-text">startup</span>.</h1>
       </div>
       <div class="body welcome">
         <div class="intro">
-          <p class="lede">Το aueb hub είναι μια κοινότητα φοιτητών του ΟΠΑ που φτιάχνουν δικά τους projects, από κάθε τμήμα. Εδώ μπορείς να:</p>
+          <p class="lede">Το aueb hub είναι μια βάση για φοιτητικά projects από κάθε πανεπιστήμιο. Φέρνεις μια εργασία, μια πτυχιακή ή σκέτη ιδέα, βρίσκεις ομάδα και την πας παρακάτω. Εδώ μπορείς να:</p>
           <ul class="dots">
             <li><a href={path('/openings/')}>βρεις άτομα ή ομάδα</a> για startup ή για το επόμενο hackathon</li>
             <li><a href={formUrl('project')}>δείξεις κάτι που έφτιαξες</a>, ακόμα κι αν δεν έχει τελειώσει</li>
             <li><a href={path('/projects/')}>βοηθήσεις σε ένα project</a> που ζητάει άτομα</li>
-            <li><a href={path('/members/')}>γνωρίσεις ποιοι άλλοι φτιάχνουν πράγματα</a> στη σχολή</li>
+            <li><a href={path('/members/')}>γνωρίσεις ποιοι φτιάχνουν πράγματα</a> στη δική σου και σε άλλες σχολές</li>
           </ul>
           <div class="actions">
             <a class="button" href={path('/join/')}>Γίνε μέλος</a>
@@ -54,6 +61,14 @@ const boot = [
     </section>
 
     <Strips strips={strips} />
+
+    <Panel title="Από εργασία σε startup">
+      <ol class="steps">
+        {steps.map((step) => (
+          <li><h3>{step.title}</h3><p>{step.text}</p><a href={step.href}>{step.link}</a></li>
+        ))}
+      </ol>
+    </Panel>
 
     {upcoming.length > 0 && (
       <Panel title="Επόμενα events" tone="dark" more={[path('/events/'), 'Όλα τα events']}>
@@ -88,6 +103,14 @@ const boot = [
   .pixel { font-size: 1.22em; line-height: 0.8; }
   .welcome { display: grid; gap: 1.5rem 2.5rem; }
   .welcome > :global(*) { min-width: 0; }
+  /* Κάθε στάδιο είναι λίγο ψηλότερο από το προηγούμενο. */
+  .steps { display: grid; gap: 1.2rem; margin: 0; padding: 0; list-style: none; }
+  .steps li { display: grid; gap: 0.6rem; align-content: start; justify-items: start; padding-top: 0.8rem; border-top: 0.6rem solid var(--accent); }
+  @media (min-width: 60rem) {
+    .steps { grid-template-columns: repeat(4, 1fr); gap: 4px 1.2rem; align-items: end; }
+    .steps li { grid-template-rows: auto 1fr auto; min-height: calc(15rem + var(--i) * 1.6rem); align-content: stretch; }
+    .steps li:nth-child(1) { --i: 0; } .steps li:nth-child(2) { --i: 1; } .steps li:nth-child(3) { --i: 2; } .steps li:nth-child(4) { --i: 3; }
+  }
   .list { display: grid; gap: 0.8rem; }
   @media (min-width: 60rem) { .welcome { grid-template-columns: 1fr 1fr; } }
 

@@ -9,10 +9,10 @@ const entries = [
     text: [o.title, o.description, kinds[o.type], ...o.skills, ...o.seats.filter((s) => !s.taken).map((s) => s.role)].join(' '),
   })),
   ...projects.map(({ id, data: p }) => ({
-    kind: 'Project', title: p.title, url: path(`/projects/${id}/`), text: [p.title, p.summary, ...p.tags, ...p.helpWanted].join(' '),
+    kind: 'Project', title: p.title, url: path(`/projects/${id}/`), text: [p.title, p.summary, p.status, p.origin, p.goal, ...p.tags, ...p.helpWanted].join(' '),
   })),
   ...members.map(({ id, data: m }) => ({
-    kind: 'Μέλος', title: m.name, url: path(`/members/#${id}`), text: [m.name, ROLE_NAMES[roleOf(id)], m.department, m.lookingFor, ...m.skills].join(' '),
+    kind: 'Μέλος', title: m.name, url: path(`/members/#${id}`), text: [m.name, ROLE_NAMES[roleOf(id)], m.university, m.department, m.lookingFor, ...m.skills].join(' '),
   })),
   ...[...upcoming, ...past].map(({ id, data: e }) => ({
     kind: 'Event', title: e.title, url: path(`/events/#${id}`), text: [e.title, e.kind, e.place].join(' '),
