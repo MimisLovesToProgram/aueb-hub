@@ -1,55 +1,87 @@
 ---
 import Base from '../layouts/Base.astro';
 import Opening from '../components/Opening.astro';
-import ProjectItem from '../components/ProjectItem.astro';
 import Event from '../components/Event.astro';
-import { openings, projects, upcoming } from '../lib/data';
+import Panel from '../components/Panel.astro';
+import Prompt from '../components/Prompt.astro';
+import Rain from '../components/Rain.astro';
+import Terminal from '../components/Terminal.astro';
+import { memberName, openings, projects, upcoming } from '../lib/data';
 import { formUrl, path } from '../lib/site';
 ---
 <Base>
-  <section class="wrap hero">
-    <h1>Βρες ομάδα για το project σου στο ΟΠΑ.</h1>
-    <div class="intro">
-      <p class="lede">Εδώ φαίνεται τι φτιάχνουν οι φοιτητές και ποιοι ψάχνουν άτομα, για startup ή για το επόμενο hackathon.</p>
-      <div class="actions">
-        <a class="button" href={formUrl('opening')}>Βάλε αγγελία</a>
-        <a href={path('/join/')}>Γίνε μέλος</a>
+  <div class="page">
+    <section class="panel">
+      <script is:inline>
+        // Η εισαγωγή παίζει μία φορά ανά επίσκεψη.
+        try {
+          if (sessionStorage.getItem('intro')) document.documentElement.classList.add('seen');
+          sessionStorage.setItem('intro', '1');
+        } catch {}
+      </script>
+      <div class="bar deep hero holo">
+        <Rain inside />
+        <Prompt cmd="./vres-omada" />
+        <h1>Βρες <span class="pixel holo-text">ομάδα</span> για το project σου στο ΟΠΑ.</h1>
       </div>
-    </div>
-  </section>
+      <div class="body welcome">
+        <div class="intro">
+          <p class="lede">Το aueb hub είναι μια κοινότητα φοιτητών του ΟΠΑ που φτιάχνουν δικά τους projects, από κάθε τμήμα. Εδώ μπορείς να:</p>
+          <ul class="dots">
+            <li><a href={path('/openings/')}>βρεις άτομα ή ομάδα</a> για startup ή για το επόμενο hackathon</li>
+            <li><a href={formUrl('project')}>δείξεις κάτι που έφτιαξες</a>, ακόμα κι αν δεν έχει τελειώσει</li>
+            <li><a href={path('/projects/')}>βοηθήσεις σε ένα project</a> που ζητάει άτομα</li>
+            <li><a href={path('/members/')}>γνωρίσεις ποιοι άλλοι φτιάχνουν πράγματα</a> στη σχολή</li>
+          </ul>
+          <div class="actions">
+            <a class="button" href={path('/join/')}>Γίνε μέλος</a>
+            <a href={formUrl('opening')}>Βάλε αγγελία</a>
+          </div>
+        </div>
+        <Terminal />
+      </div>
+    </section>
 
-  <section class="painted wall" aria-labelledby="ads">
-    <div class="wrap">
-      <h2 id="ads" class="sr">Ανοιχτές αγγελίες</h2>
+    {upcoming.length > 0 && (
+      <Panel title="Επόμενα events" more={[path('/events/'), 'Όλα τα events']}>
+        {upcoming.slice(0, 2).map((e) => <Event event={e} />)}
+      </Panel>
+    )}
+
+    <Panel title="Ψάχνουν άτομα τώρα" more={[path('/openings/'), 'Όλες οι αγγελίες']}>
       {openings.length ? (
         <div class="board">{openings.slice(0, 3).map((o) => <Opening opening={o} />)}</div>
       ) : (
-        <p class="none">Δεν υπάρχει ανοιχτή αγγελία αυτή τη στιγμή. Βάλε την πρώτη.</p>
+        <p>Δεν υπάρχει ανοιχτή αγγελία αυτή τη στιγμή. <a href={formUrl('opening')}>Βάλε την πρώτη.</a></p>
       )}
-      <a class="all" href={path('/openings/')}>Όλες οι αγγελίες</a>
-    </div>
-  </section>
+    </Panel>
 
-  <section class="wrap page">
-    <div class="head"><h2>Τι φτιάχνεται τώρα</h2><a href={path('/projects/')}>Όλα τα projects</a></div>
-    <ul>{projects.slice(0, 3).map((p) => <ProjectItem project={p} />)}</ul>
-  </section>
-
-  {upcoming[0] && (
-    <section class="wrap page next">
-      <div class="head"><h2>Επόμενο event</h2><a href={path('/events/')}>Όλα τα events</a></div>
-      <Event event={upcoming[0]} />
-    </section>
-  )}
+    <Panel title="Πρόσφατα projects" more={[path('/projects/'), 'Όλα τα projects']}>
+      <ul class="dots list">
+        {projects.slice(0, 8).map(({ id, data: p }) => (
+          <li>
+            <a href={path(`/projects/${id}/`)}>{p.title}</a>. {p.summary} <span class="soft">{p.makers.map((m) => memberName(m.id)).join(', ')}. {p.status}{p.example && ' (παράδειγμα)'}.</span>
+          </li>
+        ))}
+      </ul>
+    </Panel>
+  </div>
 </Base>
 
 <style>
-  .hero { display: grid; gap: 1.8rem 3rem; align-items: end; padding-block: clamp(2rem, 5vw, 4rem) 3rem; }
-  @media (min-width: 60rem) { .hero { grid-template-columns: 3fr 2fr; } }
-  /* Η μπογιά ξεκινά πίσω από τις κόλλες, όπως στον διάδρομο. */
-  .wall { padding-bottom: 3rem; background: linear-gradient(var(--wall) 4.5rem, var(--paint) 4.5rem); }
-  .none { padding: 7rem 0 2rem; font-size: 1.3rem; }
-  .all { display: inline-block; margin-top: 2.2rem; font-weight: 600; }
-  .head { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; justify-content: space-between; align-items: baseline; margin-bottom: 1.5rem; }
-  .next { padding-top: 0; }
+  .hero { position: relative; padding: clamp(1.6rem, 4vw, 3rem) 1.2rem; }
+  .hero > :global(:not(.rain)) { position: relative; }
+  .hero h1 { max-width: 15em; font: 700 clamp(2.3rem, 5.4vw, 4.2rem) / 1.04 var(--display); letter-spacing: -0.04em; }
+  .pixel { font-size: 1.22em; line-height: 0.8; }
+  .welcome { display: grid; gap: 1.5rem 2.5rem; }
+  .welcome > :global(*) { min-width: 0; }
+  .list { display: grid; gap: 0.8rem; }
+  @media (min-width: 60rem) { .welcome { grid-template-columns: 1fr 1fr; } }
+
+  /* Μόλις γραφτεί η εντολή, ο τίτλος τυπώνεται γραμμή γραμμή. */
+  @media (prefers-reduced-motion: no-preference) {
+    h1 { animation: print 0.35s 0.55s steps(6) both; }
+    :global(.seen) h1 { animation: none; }
+  }
+  @keyframes print { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(-2rem); } }
 </style>

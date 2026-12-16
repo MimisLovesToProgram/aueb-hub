@@ -8,19 +8,19 @@ interface Props { project: CollectionEntry<'projects'>; level?: 'h2' | 'h3' }
 const { project, level: Title = 'h3' } = Astro.props;
 const p = project.data;
 ---
-<li class="item">
+<li class="box holo">
+  <p class="cap">{p.status}</p>
   <div class="main">
     <Title><a href={path(`/projects/${project.id}/`)}>{p.title}</a></Title>
     <p>{p.summary}</p>
     <p class="soft">Από {p.makers.map((m) => memberName(m.id)).join(', ')}</p>
-    {p.example && <span class="sample">Παράδειγμα</span>}
+    {p.example && <span class="sample">παράδειγμα</span>}
   </div>
   <div class="side">
-    <p><strong>{p.status}</strong></p>
     {p.helpWanted.length > 0 && (
       <div>
-        <p>Ζητάει βοήθεια:</p>
-        <ul>{p.helpWanted.map((h) => <li>{h}</li>)}</ul>
+        <p><strong>Ζητάει βοήθεια</strong></p>
+        <ul class="dots">{p.helpWanted.map((h) => <li>{h}</li>)}</ul>
       </div>
     )}
     {p.repo && <Stats repo={p.repo} />}
@@ -28,10 +28,9 @@ const p = project.data;
 </li>
 
 <style>
-  .item { display: grid; gap: 1rem 3rem; padding-block: 1.8rem; border-top: 1px solid var(--line); }
+  .box { display: grid; gap: 1.2rem 3rem; }
   .main, .side { display: grid; gap: 0.6rem; align-content: start; }
-  .main > p { max-width: 36rem; }
-  .main :is(h2, h3) { font-size: 2.4rem; }
-  .side ul { padding-left: 1.1rem; list-style: disc; }
-  @media (min-width: 48rem) { .item { grid-template-columns: 3fr 2fr; } }
+  .side { font-size: 0.9375rem; }
+  .main :is(h2, h3) { font-size: 1.8rem; }
+  @media (min-width: 48rem) { .box { grid-template-columns: 3fr 2fr; } }
 </style>

@@ -1,8 +1,13 @@
 ---
-import '@fontsource-variable/sofia-sans';
-import '@fontsource-variable/sofia-sans-extra-condensed';
+import '@fontsource-variable/inter';
+import '@fontsource-variable/geist';
+import '@fontsource-variable/space-grotesk';
+import '@fontsource-variable/handjet';
+import '@fontsource-variable/jetbrains-mono';
 import '../styles/global.css';
+import Rain from '../components/Rain.astro';
 import { path, REPO_URL } from '../lib/site';
+import { daysUntil, upcoming } from '../lib/data';
 
 interface Props { title?: string; description?: string }
 const {
@@ -10,14 +15,20 @@ const {
   description = 'Φοιτητές του ΟΠΑ που φτιάχνουν δικά τους projects και ψάχνουν ομάδα για startup ή hackathon.',
 } = Astro.props;
 const fullTitle = title ? `${title} | aueb hub` : 'aueb hub: βρες ομάδα για το project σου';
-const nav = [
+const nav: [href: string, label: string][] = [
   ['/openings/', 'Αγγελίες'],
   ['/projects/', 'Projects'],
-  ['/members/', 'Μέλη'],
   ['/events/', 'Events'],
-  ['/join/', 'Συμμετοχή'],
+];
+const people: [href: string, label: string][] = [
+  ['/members/', 'Όλα τα μέλη'],
+  ['/join/', 'Γίνε μέλος'],
 ];
 const here = Astro.url.pathname;
+const next = upcoming.find((e) => !e.data.example);
+const days = next ? daysUntil(next) : 0;
+const current = (href: string) => (here.startsWith(path(href)) ? 'page' : undefined);
+const inPeople = people.some(([href]) => current(href));
 ---
 <!doctype html>
 <html lang="el">
@@ -29,38 +40,130 @@ const here = Astro.url.pathname;
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
-    <meta name="theme-color" content="#f2f5f6" />
+    <meta name="theme-color" content="#006b2d" />
     <link rel="icon" href={path('/favicon.svg')} type="image/svg+xml" />
   </head>
   <body>
+    <script is:inline>
+      // Πριν ζωγραφιστεί η σελίδα: σεβόμαστε τη ρύθμιση της συσκευής και την τελευταία επιλογή.
+      {
+        let choice = null;
+        try { choice = localStorage.getItem('motion'); } catch {}
+        const still = choice ? choice === 'off' : matchMedia('(prefers-reduced-motion: reduce)').matches;
+        document.documentElement.classList.toggle('still', still);
+      }
+    </script>
+    <Rain />
     <a class="skip" href="#main">Πήγαινε στο περιεχόμενο</a>
-    <header class="wrap">
-      <a class="name" href={path('/')}>aueb hub</a>
-      <nav aria-label="Κύριο μενού">
-        {nav.map(([href, label]) => (
-          <a href={path(href)} aria-current={here.startsWith(path(href)) ? 'page' : undefined}>{label}</a>
-        ))}
-      </nav>
+    {next && days <= 14 && (
+      <a class="strip deep" href={path(`/events/#${next.id}`)}>{next.data.title}, {days <= 0 ? 'σήμερα' : days === 1 ? 'αύριο' : `σε ${days} ημέρες`}{next.data.time && ` ${next.data.time}`}</a>
+    )}
+    <header>
+      <div class="row">
+        <a class="name" href={path('/')}>aueb hub</a>
+        <nav aria-label="Κύριο μενού">
+          <ul>
+            <li class="home"><a href={path('/')} data-scramble aria-current={here === path('/') ? 'page' : undefined}>Αρχική</a></li>
+            <li>
+              <details class="menu">
+                <summary class:list={{ on: inPeople }}>Μέλη</summary>
+                <ul>{people.map(([href, label]) => <li><a href={path(href)} aria-current={current(href)}>{label}</a></li>)}</ul>
+              </details>
+            </li>
+            {nav.map(([href, label]) => <li><a href={path(href)} data-scramble aria-current={current(href)}>{label}</a></li>)}
+            <li><a href={path('/#cmd')} data-scramble>Αναζήτηση</a></li>
+          </ul>
+        </nav>
+      </div>
     </header>
     <main id="main"><slot /></main>
-    <footer>
-      <div class="wrap">
+    <footer class="deep">
+      <div class="row">
         <p>Ανεξάρτητη πρωτοβουλία φοιτητών. Δεν είναι επίσημη σελίδα του Οικονομικού Πανεπιστημίου Αθηνών.</p>
-        <a href={REPO_URL}>Ο κώδικας στο GitHub</a>
+        <p class="links"><a href={REPO_URL}>Ο κώδικας στο GitHub</a> <a href={`${REPO_URL}/issues/new`}>Επικοινωνία</a> <button type="button" class="motion" hidden></button></p>
       </div>
     </footer>
   </body>
 </html>
 
+<script>
+  import '../lib/holo';
+
+  // Το μενού «Μέλη» κλείνει με Escape ή κλικ έξω από αυτό.
+  const menu = document.querySelector<HTMLDetailsElement>('.menu')!;
+  document.addEventListener('click', (event) => {
+    if (!menu.contains(event.target as Node)) menu.open = false;
+  });
+  menu.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    menu.open = false;
+    menu.querySelector('summary')!.focus();
+  });
+
+  const motion = document.querySelector<HTMLButtonElement>('.motion')!;
+  const root = document.documentElement;
+  const label = () => (motion.textContent = root.classList.contains('still') ? 'Συνέχεια κίνησης' : 'Παύση κίνησης');
+  motion.hidden = false;
+  label();
+  motion.addEventListener('click', () => {
+    const still = root.classList.toggle('still');
+    try { localStorage.setItem('motion', still ? 'off' : 'on'); } catch {}
+    label();
+  });
+
+  // Στο hover τα γράμματα ανακατεύονται και ξαναμπαίνουν στη θέση τους. Ίσο πλάτος, άρα δεν κουνιέται τίποτα.
+  if (matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) {
+    const noise = '#$%&/<>=+*01';
+    document.querySelectorAll<HTMLElement>('[data-scramble]').forEach((el) => {
+      const word = el.textContent!;
+      el.setAttribute('aria-label', word);
+      let timer = 0;
+      el.addEventListener('pointerenter', () => {
+        if (root.classList.contains('still')) return;
+        let done = 0;
+        clearInterval(timer);
+        timer = window.setInterval(() => {
+          done += 0.5;
+          el.textContent = [...word].map((c, i) => (i < done ? c : noise[Math.floor(Math.random() * noise.length)])).join('');
+          if (done >= word.length) clearInterval(timer);
+        }, 30);
+      });
+    });
+  }
+</script>
+
 <style>
   .skip { position: absolute; left: -999px; }
-  .skip:focus { left: 1rem; top: 1rem; z-index: 2; padding: 0.5rem 1rem; background: #fff; }
-  header { display: flex; flex-wrap: wrap; gap: 0.4rem 2rem; align-items: baseline; justify-content: space-between; padding-block: 1.2rem; }
-  .name { font: 900 2rem/1 var(--display); text-decoration: none; }
-  nav { display: flex; flex-wrap: wrap; gap: 0 1.3rem; }
-  nav a { padding-block: 0.35rem; text-decoration: none; font-weight: 550; }
-  nav a:hover, nav a[aria-current] { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 0.4em; }
-  @media (max-width: 30rem) { nav { gap: 0 0.75rem; font-size: 0.98rem; } }
-  footer { border-top: 1px solid var(--line); font-size: 0.95rem; }
-  footer div { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; justify-content: space-between; padding-block: 1.6rem; }
+  .skip:focus { left: 1rem; top: 0.5rem; z-index: 3; padding: 0.4rem 1rem; background: var(--accent); color: var(--on-accent); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 2rem; width: 100%; max-width: 76rem; margin-inline: auto; padding-inline: var(--gutter); }
+  .strip { display: block; padding: 0.35rem var(--gutter); background: var(--surface); color: var(--strong); font: 600 0.9375rem/1.5 var(--mono); text-align: center; text-decoration: none; }
+  .strip:hover { text-decoration: underline; }
+  .strip:focus-visible { outline-offset: -3px; }
+  header { position: sticky; top: 0; z-index: 2; background: #fff; border-bottom: 1px solid var(--line); }
+  .name { padding-block: 0.6rem; font: 700 2rem/1 var(--pixel); text-decoration: none; }
+  nav { font: 500 0.9375rem/1.6 var(--mono); }
+  nav > ul { display: flex; flex-wrap: wrap; gap: 0 0.3rem; }
+  nav a, summary { display: block; padding: 0.6rem 0.75rem; color: var(--ink); text-decoration: none; cursor: pointer; }
+  nav a:hover, summary:hover { background: var(--accent); color: var(--on-accent); }
+  nav a[aria-current], summary.on { box-shadow: inset 0 -3px var(--accent); }
+  .menu { position: relative; }
+  summary { list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: ''; display: inline-block; margin-left: 0.6ch; border: 0.3em solid transparent; border-top-color: currentColor; translate: 0 0.15em; }
+  .menu ul { position: absolute; top: 100%; left: 0; min-width: 12rem; border: 1px solid var(--line); background: #fff; }
+  main { flex: 1; }
+  footer { background: var(--surface); font-size: 0.9375rem; }
+  footer .row { gap: 0.6rem 2rem; padding-block: 1.2rem; }
+  .links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.4rem; align-items: center; }
+  .motion { padding: 0.2rem 0.7rem; border: 1px solid currentColor; background: none; color: var(--accent); font: inherit; cursor: pointer; }
+  .motion:hover { background: var(--accent); color: var(--on-accent); }
+  @media (max-width: 48rem) {
+    .row { padding-inline: 0.6rem; }
+    header { position: relative; }
+    .name { padding: 0.5rem 0.4rem 0; }
+    nav { font-size: 0.875rem; }
+    nav a, summary { padding: 0.55rem 0.4rem; }
+    nav > ul { gap: 0; }
+    .home { display: none; } /* το λογότυπο πάει στην αρχική */
+  }
 </style>

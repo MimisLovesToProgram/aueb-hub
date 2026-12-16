@@ -7,69 +7,58 @@ interface Props { opening: CollectionEntry<'openings'>; level?: 'h2' | 'h3' }
 const { opening, level: Title = 'h3' } = Astro.props;
 const o = opening.data;
 const kind = { project: 'Project ψάχνει άτομα', hackathon: 'Ομάδα για hackathon', available: 'Διαθέσιμο άτομο' }[o.type];
+const tone = { project: 'deep', hackathon: 'dark', available: 'mint' }[o.type];
 const free = o.seats.filter((s) => !s.taken).length;
-const tabs = o.type === 'available' ? o.skills.map((role) => ({ role, taken: false })) : o.seats;
 const left = daysLeft(opening);
 const href = o.contact.startsWith('https://') ? o.contact : `mailto:${o.contact}?subject=${encodeURIComponent(o.title)}`;
 const seatsText =
   free === 0 ? 'Οι θέσεις καλύφθηκαν' : `${free === 1 ? 'Μένει' : 'Μένουν'} ${free} από ${o.seats.length} θέσεις`;
 ---
-<article class={`sheet ${o.type}`} data-type={o.type}>
-  <div class="text">
-    <p class="kind">{kind}</p>
-    <Title>{o.title}</Title>
-    <p>{o.description}</p>
-    <dl>
-      {o.hours && <div><dt>Χρόνος</dt><dd>{o.hours}</dd></div>}
-      {o.project && <div><dt>Project</dt><dd><a href={path(`/projects/${o.project.id}/`)}>{projectTitle(o.project.id)}</a></dd></div>}
-      {o.event && <div><dt>Event</dt><dd><a href={path(`/events/#${o.event.id}`)}>{eventTitle(o.event.id)}</a></dd></div>}
-      <div><dt>Από</dt><dd><a href={path(`/members/#${o.author.id}`)}>{memberName(o.author.id)}</a></dd></div>
-    </dl>
-    <a class="contact" href={href}>Επικοινωνία<span class="sr"> για «{o.title}»</span></a>
-    <p class="foot">
-      {o.type !== 'available' && <strong>{seatsText}</strong>}
-      {o.example ? <span class="sample">Παράδειγμα</span> : <span>{left === 1 ? 'Λήγει αύριο' : `Λήγει σε ${left} ημέρες`}</span>}
-    </p>
+<article class={`box holo ${tone}`} data-type={o.type}>
+  <p class="cap">{kind}</p>
+  <Title>{o.title}</Title>
+  <p>{o.description}</p>
+  {o.type === 'available' ? (
+    <ul class="skills mono" aria-label="Δεξιότητες">{o.skills.map((s) => <li>{s}</li>)}</ul>
+  ) : (
+    <div class="mono">
+      <p><strong>{seatsText}</strong></p>
+      <ul aria-label="Θέσεις">
+        {o.seats.map((s) => (
+          <li class:list={{ taken: s.taken }}>
+            <span class="mark" aria-hidden="true">{s.taken ? '[x]' : '[ ]'}</span> <span class="role">{s.role}</span>{s.taken && <span class="sr">: καλύφθηκε</span>}
+          </li>
+        ))}
+      </ul>
+    </div>
+  )}
+  <dl class="mono">
+    {o.hours && <div><dt>Χρόνος</dt><dd>{o.hours}</dd></div>}
+    {o.project && <div><dt>Project</dt><dd><a href={path(`/projects/${o.project.id}/`)}>{projectTitle(o.project.id)}</a></dd></div>}
+    {o.event && <div><dt>Event</dt><dd><a href={path(`/events/#${o.event.id}`)}>{eventTitle(o.event.id)}</a></dd></div>}
+    <div><dt>Από</dt><dd><a href={path(`/members/#${o.author.id}`)}>{memberName(o.author.id)}</a></dd></div>
+  </dl>
+  <div class="foot">
+    <a class="button" href={href}>Επικοινωνία<span class="sr"> για «{o.title}»</span></a>
+    {o.example ? <span class="sample">παράδειγμα</span> : <span class="soft">{left === 1 ? 'Λήγει αύριο' : `Λήγει σε ${left} ημέρες`}</span>}
   </div>
-  <ul class="tabs" aria-label={o.type === 'available' ? 'Δεξιότητες' : 'Θέσεις'}>
-    {tabs.map((t) => (
-      <li class:list={{ torn: t.taken }}>
-        <span class:list={{ sr: t.taken }}>{t.role}{t.taken && ': καλύφθηκε'}</span>
-      </li>
-    ))}
-  </ul>
 </article>
 
 <style>
-  .sheet { --paper: var(--yellow); color: var(--ink); }
-  .hackathon { --paper: var(--pink); }
-  .available { --paper: var(--sky); }
-  .text { display: grid; gap: 0.85rem; padding: 1.4rem 1.4rem 1.2rem; background: var(--paper); }
-  .kind { font-weight: 600; }
-  .text :is(h2, h3) { font-size: 2.35rem; line-height: 0.95; }
-  dl { display: grid; gap: 0.15rem; }
-  dl div { display: flex; gap: 0.6rem; }
-  dt { flex: 0 0 4.2rem; }
-  dd { font-weight: 600; }
-  .contact { justify-self: start; padding: 0.5rem 0.95rem; background: var(--ink); color: #fff; font-weight: 650; text-decoration: none; }
-  .contact:hover { background: #2c3280; }
-  .contact:focus-visible { outline-color: var(--ink); }
-  .foot { display: flex; flex-wrap: wrap; gap: 0.2rem 1rem; justify-content: space-between; }
-
-  /* Τα χαρτάκια που κόβεις: ένα ανά θέση. Όποια καλύφθηκε έχει ήδη κοπεί. */
-  .tabs { display: flex; gap: 3px; align-items: flex-start; }
-  .tabs li {
-    flex: 1;
-    display: grid;
-    place-items: center;
-    height: 8.6rem;
-    border-top: 2px dashed var(--ink);
-    background: var(--paper);
-  }
-  .tabs span:not(.sr) { writing-mode: vertical-rl; font: 700 1.3rem/1 var(--display); max-height: 8rem; }
-  .tabs .torn {
-    height: 1.5rem;
-    border-top-color: transparent;
-    clip-path: polygon(0 0, 100% 0, 100% 45%, 86% 70%, 71% 50%, 55% 95%, 38% 62%, 22% 88%, 9% 55%, 0 78%);
-  }
+  .box { display: flex; flex-direction: column; gap: 1rem; border-color: var(--accent); font-size: 0.9375rem; }
+  .box :is(h2, h3) { font-size: 1.45rem; color: var(--accent); }
+  .box .mono { font-size: 0.875rem; }
+  .mark { color: var(--accent); white-space: pre; }
+  .taken { color: var(--dim); }
+  .taken .role { text-decoration: line-through; }
+  .skills { display: flex; flex-wrap: wrap; gap: 0.2rem 1.2rem; }
+  .skills li::before { content: '--'; color: var(--accent); }
+  dl div { display: flex; gap: 1ch; }
+  dt { flex: 0 0 8ch; color: var(--dim); }
+  dd { min-width: 0; }
+  dd a { color: var(--accent); }
+  dd a:hover { background: var(--accent); color: var(--on-accent); }
+  .foot { display: flex; flex-wrap: wrap; gap: 0.6rem 1rem; align-items: center; justify-content: space-between; margin-top: auto; padding-top: 0.4rem; }
+  .button { border-color: var(--accent); background: var(--accent); }
+  .button:hover { background: var(--surface); color: var(--accent); }
 </style>

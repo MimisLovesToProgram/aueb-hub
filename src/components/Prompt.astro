@@ -1,0 +1,5 @@
+---
+interface Props { cmd: string }
+const { cmd } = Astro.props;
+---
+<p class="prompt" aria-hidden="true"><b>~/aueb-hub</b> $ <span class="typed" style={`--n:${cmd.length}`}>{cmd}</span><span class="caret" style={`--n:${cmd.length}`}></span></p>

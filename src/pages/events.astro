@@ -1,23 +1,17 @@
 ---
+import Panel from '../components/Panel.astro';
 import Base from '../layouts/Base.astro';
 import Event from '../components/Event.astro';
 import { past, upcoming } from '../lib/data';
 ---
 <Base title="Events">
-  <div class="wrap page">
-    <div class="intro">
-      <h1>Events</h1>
+  <div class="page">
+    <Panel title="Events" level="h1" cmd="cat events.log"><div class="intro">
       <p class="lede">Hackathons, βραδιές κώδικα και τι βγήκε από το καθένα.</p>
-    </div>
-    <section>
-      <h2>Έρχονται</h2>
+    </div></Panel>
+    <Panel title="Έρχονται">
       {upcoming.length ? upcoming.map((e) => <Event event={e} />) : <p>Δεν έχει οριστεί κάτι ακόμα. Αν ξέρεις κάποιο hackathon, βάλε αγγελία για ομάδα.</p>}
-    </section>
-    {past.length > 0 && <section><h2>Έγιναν</h2>{past.map((e) => <Event event={e} />)}</section>}
+    </Panel>
+    {past.length > 0 && <Panel title="Έγιναν">{past.map((e) => <Event event={e} />)}</Panel>}
   </div>
 </Base>
-
-<style>
-  section { margin-top: 3rem; }
-  h2 { margin-bottom: 1.2rem; }
-</style>
