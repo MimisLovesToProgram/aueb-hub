@@ -1,4 +1,7 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
+import { z } from 'astro/zod';
+import { parse } from 'yaml';
+import rolesFile from '../../roles.yml?raw';
 
 const DAY = 86_400_000;
 export const OPENING_DAYS = 30;
@@ -29,6 +32,18 @@ for (const { id, data } of all.openings) {
   if (data.event) must(has(all.events, data.event.id), file, `δεν υπάρχει event «${data.event.id}»`);
   must(data.posted.getTime() <= Date.now() + DAY, file, 'η ημερομηνία posted είναι στο μέλλον');
 }
+
+// Οι ρόλοι είναι σε δικό τους αρχείο και όχι στο προφίλ, ώστε να μην μπορεί να τους δηλώσει κανείς μόνος του.
+const roles = z
+  .strictObject({ founders: z.array(z.string()), moderators: z.array(z.string()) })
+  .parse(parse(rolesFile));
+for (const id of [...roles.founders, ...roles.moderators]) mustMember(id, 'roles.yml');
+for (const id of roles.moderators) must(!roles.founders.includes(id), 'roles.yml', `το «${id}» έχει δύο ρόλους`);
+
+export type Role = 'founder' | 'moderator' | 'member';
+export const roleOf = (id: string): Role =>
+  roles.founders.includes(id) ? 'founder' : roles.moderators.includes(id) ? 'moderator' : 'member';
+export const ROLE_NAMES: Record<Role, string> = { founder: 'Ιδρυτικό μέλος', moderator: 'Moderator', member: 'Μέλος' };
 
 function withoutExamples<T extends { data: { example: boolean } }>(list: T[]): T[] {
   const real = list.filter((e) => !e.data.example);

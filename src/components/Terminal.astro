@@ -1,5 +1,5 @@
 ---
-import { members, openings, projects, upcoming, past } from '../lib/data';
+import { members, ROLE_NAMES, roleOf, openings, projects, upcoming, past } from '../lib/data';
 import { path } from '../lib/site';
 
 const kinds = { project: 'project', hackathon: 'hackathon', available: 'διαθέσιμος διαθέσιμη' };
@@ -12,7 +12,7 @@ const entries = [
     kind: 'Project', title: p.title, url: path(`/projects/${id}/`), text: [p.title, p.summary, ...p.tags, ...p.helpWanted].join(' '),
   })),
   ...members.map(({ id, data: m }) => ({
-    kind: 'Μέλος', title: m.name, url: path(`/members/#${id}`), text: [m.name, m.department, m.lookingFor, ...m.skills].join(' '),
+    kind: 'Μέλος', title: m.name, url: path(`/members/#${id}`), text: [m.name, ROLE_NAMES[roleOf(id)], m.department, m.lookingFor, ...m.skills].join(' '),
   })),
   ...[...upcoming, ...past].map(({ id, data: e }) => ({
     kind: 'Event', title: e.title, url: path(`/events/#${id}`), text: [e.title, e.kind, e.place].join(' '),

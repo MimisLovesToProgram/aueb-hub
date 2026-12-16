@@ -32,7 +32,7 @@
    repos: [to-username-sou/ena-repo]
    ```
 
-   Υποχρεωτικά είναι τα `name`, `department`, `year` και `skills`. Τα υπόλοιπα, μαζί με τα `linkedin` και `website`, είναι προαιρετικά.
+   Υποχρεωτικά είναι τα `name`, `department`, `year` και `skills`. Τα υπόλοιπα, μαζί με τα `linkedin` και `website`, είναι προαιρετικά. Ρόλο δεν δηλώνεις: όλοι ξεκινούν ως μέλη.
 
 4. Δες πώς φαίνεται:
 
