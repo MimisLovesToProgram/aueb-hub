@@ -1,13 +1,18 @@
 ---
 import Panel from '../components/Panel.astro';
 import Base from '../layouts/Base.astro';
-import { members, projects } from '../lib/data';
+import { members, projects, roleOf, ROLE_NAMES, type Role } from '../lib/data';
 import { path } from '../lib/site';
 
 const people = members.map((m) => ({
   ...m,
   made: projects.filter((p) => p.data.makers.some((x) => x.id === m.id)),
 }));
+const groups: { role: Role; title: string; about: string; tone: 'deep' | 'dark' | 'mint'; empty: string }[] = [
+  { role: 'founder', title: 'Ιδρυτικά μέλη', about: 'Ξεκίνησαν το aueb hub και αποφασίζουν για την πορεία του.', tone: 'dark', empty: '' },
+  { role: 'moderator', title: 'Moderators', about: 'Ελέγχουν και εγκρίνουν νέα μέλη, projects και αγγελίες.', tone: 'deep', empty: 'Δεν έχουν οριστεί ακόμα.' },
+  { role: 'member', title: 'Μέλη της κοινότητας', about: 'Φοιτητές και απόφοιτοι από κάθε τμήμα που φτιάχνουν ή ψάχνουν ομάδα.', tone: 'mint', empty: 'Η επόμενη θέση είναι δική σου.' },
+];
 ---
 <Base title="Μέλη">
   <div class="page">
@@ -16,7 +21,7 @@ const people = members.map((m) => ({
       <a class="button" href={path('/join/')}>Γίνε μέλος</a>
     </div></Panel>
     <div class="search plate" hidden>
-      <label for="q">Ψάξε με δεξιότητα, τμήμα ή όνομα</label>
+      <label for="q">Ψάξε με δεξιότητα, τμήμα, όνομα ή ρόλο</label>
       <div><span aria-hidden="true">grep</span><input id="q" type="text" autocomplete="off" spellcheck="false" /></div>
     </div>
     <div class="none plate empty" role="status" hidden>
@@ -24,30 +29,44 @@ const people = members.map((m) => ({
       <p>Δοκίμασε πιο γενική λέξη, π.χ. «design», ή βάλε αγγελία για να σε βρουν.</p>
       <button type="button" class="button reset">Δείξε όλα τα μέλη</button>
     </div>
-    <ul>
-      {people.map(({ id, data: m, made }) => (
-        <li id={id} data-member={[m.name, m.department, m.year, ...m.skills].join(' ')}>
-          <div>
-            <h2>{m.name}</h2>
-            <p class="soft">{m.year}, {m.department}</p>
-            {m.example && <span class="sample">παράδειγμα</span>}
-          </div>
-          <div>
-            <p><strong>{m.skills.join(', ')}</strong></p>
-            {m.lookingFor && <p>Ψάχνει: {m.lookingFor}</p>}
-            {made.length > 0 && <p>Φτιάχνει: {made.map((p, i) => <>{i > 0 && ', '}<a href={path(`/projects/${p.id}/`)}>{p.data.title}</a></>)}</p>}
-            {m.repos.length > 0 && <p>Κώδικας: {m.repos.map((r, i) => <>{i > 0 && ', '}<a href={`https://github.com/${r}`}>{r.split('/')[1]}</a></>)}</p>}
-            {(m.github || m.linkedin || m.website) && (
-              <p class="links">
-                {m.github && <a href={`https://github.com/${m.github}`}>GitHub</a>}
-                {m.linkedin && <a href={m.linkedin}>LinkedIn</a>}
-                {m.website && <a href={m.website}>Site</a>}
-              </p>
+    {groups.map(({ role, title, about, tone, empty }) => {
+      const list = people.filter((p) => roleOf(p.id) === role);
+      return (
+        <div data-group>
+          <Panel title={title} tone={tone}>
+            <p class="about">{about}</p>
+            {list.length > 0 ? (
+          <ul>
+            {list.map(({ id, data: m, made }) => (
+              <li id={id} data-member={[m.name, m.department, m.year, ROLE_NAMES[role], ...m.skills].join(' ')}>
+                <div>
+                  <h3>{m.name}</h3>
+                  <p class="soft">{m.year}, {m.department}</p>
+                  {m.example && <span class="sample">παράδειγμα</span>}
+                </div>
+                <div>
+                  <p><strong>{m.skills.join(', ')}</strong></p>
+                  {m.lookingFor && <p>Ψάχνει: {m.lookingFor}</p>}
+                  {made.length > 0 && <p>Φτιάχνει: {made.map((p, i) => <>{i > 0 && ', '}<a href={path(`/projects/${p.id}/`)}>{p.data.title}</a></>)}</p>}
+                  {m.repos.length > 0 && <p>Κώδικας: {m.repos.map((r, i) => <>{i > 0 && ', '}<a href={`https://github.com/${r}`}>{r.split('/')[1]}</a></>)}</p>}
+                  {(m.github || m.linkedin || m.website) && (
+                    <p class="links">
+                      {m.github && <a href={`https://github.com/${m.github}`}>GitHub</a>}
+                      {m.linkedin && <a href={m.linkedin}>LinkedIn</a>}
+                      {m.website && <a href={m.website}>Site</a>}
+                    </p>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+            ) : (
+              <p class="soft">{empty} {role === 'member' && <a href={path('/join/')}>Γίνε μέλος</a>}</p>
             )}
-          </div>
-        </li>
-      ))}
-    </ul>
+          </Panel>
+        </div>
+      );
+    })}
   </div>
 </Base>
 
@@ -57,6 +76,7 @@ const people = members.map((m) => ({
   const input = document.querySelector<HTMLInputElement>('#q')!;
   const none = document.querySelector<HTMLElement>('.none')!;
   const rows = [...document.querySelectorAll<HTMLElement>('[data-member]')].map((el) => ({ el, text: plain(el.dataset.member!) }));
+  const groups = document.querySelectorAll<HTMLElement>('[data-group]');
   document.querySelector<HTMLElement>('.search')!.hidden = false;
   input.addEventListener('input', () => {
     const words = plain(input.value).split(/\s+/).filter(Boolean);
@@ -65,7 +85,9 @@ const people = members.map((m) => ({
       el.hidden = !words.every((w) => text.includes(w));
       if (!el.hidden) shown++;
     }
-    none.hidden = shown > 0;
+    // Όσο ψάχνεις, φαίνονται μόνο οι ομάδες που έχουν αποτέλεσμα.
+    for (const group of groups) group.hidden = words.length > 0 && !group.querySelector('[data-member]:not([hidden])');
+    none.hidden = shown > 0 || !words.length;
   });
   none.querySelector('.reset')!.addEventListener('click', () => {
     input.value = '';
@@ -79,6 +101,8 @@ const people = members.map((m) => ({
   .search div { display: flex; align-items: center; border: 1px solid var(--line); background: var(--surface); padding-left: 0.9rem; color: var(--accent); font-family: var(--mono); }
   .search div:focus-within { border-color: var(--accent); outline: 1px solid var(--accent); }
   input { flex: 1; min-width: 0; padding: 0.65rem 0.7rem; border: 0; outline: 0; background: none; color: var(--strong); caret-color: var(--accent); font: inherit; }
+  .about + * { margin-top: 1.2rem; }
+  h3 { font-size: clamp(1.5rem, 3vw, 2rem); }
   ul { border: 1px solid var(--line); background: var(--surface); }
   li { display: grid; gap: 0.6rem 3rem; padding: 1.3rem; scroll-margin-top: 5rem; }
   li + li { border-top: 1px solid var(--line); }
