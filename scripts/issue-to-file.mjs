@@ -17,7 +17,9 @@ for (const part of ISSUE_BODY.replace(/\r/g, '').split(/^### /m).slice(1)) {
 const text = (label) => fields.get(label)?.replace(/\s+/g, ' ') || undefined;
 const items = (label, separator) =>
   (fields.get(label) ?? '').split(separator).map((s) => s.replace(/^[-*]\s+/, '').trim()).filter(Boolean);
-const repoName = (s) => s?.replace(/^https?:\/\/github\.com\//, '').replace(/(\.git)?\/?$/, '');
+// Ο κόσμος γράφει «www.linkedin.com/in/...»: συμπληρώνουμε το https. Ό,τι δεν μοιάζει με διεύθυνση μένει ως έχει.
+const url = (s) => s?.replace(/^http:\/\//i, 'https://').replace(/^(?=[\w-]+(\.[\w-]+)+(\/\S*)?$)/, 'https://');
+const repoName = (s) => s?.replace(/^(https?:\/\/)?(www\.)?github\.com\//, '').replace(/(\.git)?\/?$/, '');
 
 const GREEK = { α: 'a', β: 'v', γ: 'g', δ: 'd', ε: 'e', ζ: 'z', η: 'i', θ: 'th', ι: 'i', κ: 'k', λ: 'l', μ: 'm', ν: 'n', ξ: 'x', ο: 'o', π: 'p', ρ: 'r', σ: 's', ς: 's', τ: 't', υ: 'y', φ: 'f', χ: 'ch', ψ: 'ps', ω: 'o' };
 const slug = (s) =>
@@ -35,8 +37,8 @@ function member() {
       skills: items('Τι ξέρεις να κάνεις', /[,\n]/),
       lookingFor: text('Τι ψάχνεις'),
       github: ISSUE_USER,
-      linkedin: text('LinkedIn'),
-      website: text('Προσωπικό site'),
+      linkedin: url(text('LinkedIn')),
+      website: url(text('Προσωπικό site')),
       repos: items('Repos που θες να φαίνονται', /[,\n]/).map(repoName),
     },
   };
@@ -54,7 +56,7 @@ function opening() {
       title: text('Τίτλος αγγελίας'),
       description: text('Περιγραφή'),
       author: user,
-      contact: text('Πώς θα σε βρουν'),
+      contact: url(text('Πώς θα σε βρουν')),
       posted: new Date().toISOString().slice(0, 10),
       hours: text('Χρόνος'),
       ...(type === 'available'
@@ -84,7 +86,7 @@ function project() {
       status: text('Κατάσταση'),
       makers: [...new Set([user, ...items('Ποιοι άλλοι το φτιάχνουν', /[,\s]+/).map((m) => m.replace(/^@/, '').toLowerCase())])],
       repo: repoName(text('Repo')),
-      demo: text('Demo'),
+      demo: url(text('Demo')),
       tags: items('Εργαλεία', /[,\n]/),
       helpWanted: items('Πού θέλεις βοήθεια', '\n'),
     },

@@ -51,7 +51,7 @@ jobs:
             echo "Η φόρμα δεν μπόρεσε να γίνει Pull Request. Διόρθωσε αυτό που λέει το μήνυμα κάνοντας edit στο issue και θα ξαναδοκιμάσει μόνη της."
             echo
             echo '```'
-            tail -n 25 error.log 2>/dev/null | tr -d '`'
+            sed '/^  Hint:/,$d; /^  Stack trace:/,$d; /^    at /d' error.log | tail -n 25 | tr -d '`'
             echo '```'
           } > comment.md
           gh issue comment "$ISSUE_NUMBER" --body-file comment.md
