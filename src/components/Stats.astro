@@ -1,0 +1,16 @@
+---
+import { repoStats } from '../lib/github';
+import { formatDate } from '../lib/data';
+
+interface Props { repo: string }
+const s = await repoStats(Astro.props.repo);
+const count = (n: number, one: string, many: string) => `${n === 100 ? '100+' : n} ${n === 1 ? one : many}`;
+const parts = s
+  ? [
+      count(s.issues, 'ανοιχτό issue', 'ανοιχτά issues'),
+      s.contributors > 0 && count(s.contributors, 'contributor', 'contributors'),
+      s.stars > 0 && `${s.stars} ${s.stars === 1 ? 'star' : 'stars'}`,
+    ].filter(Boolean)
+  : [];
+---
+{s && <p class="soft">{parts.join(', ')}. Τελευταία αλλαγή {formatDate(s.pushedAt)}.</p>}

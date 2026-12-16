@@ -1,0 +1,57 @@
+name: Φόρμα σε Pull Request
+on:
+  issues:
+    types: [opened, edited]
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+concurrency:
+  group: form-${{ github.event.issue.number }}
+jobs:
+  convert:
+    if: startsWith(github.event.issue.body, '### ')
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ISSUE_NUMBER: ${{ github.event.issue.number }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      # Το περιεχόμενο του issue περνά μόνο ως μεταβλητή, ποτέ μέσα σε εντολή.
+      - id: file
+        shell: bash
+        env:
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          ISSUE_USER: ${{ github.event.issue.user.login }}
+        run: node scripts/issue-to-file.mjs 2>&1 | tee error.log
+      - if: steps.file.outputs.path
+        shell: bash
+        run: NO_COLOR=1 npm run build 2>&1 | tee error.log
+      - if: steps.file.outputs.path
+        env:
+          FILE: ${{ steps.file.outputs.path }}
+          TITLE: ${{ steps.file.outputs.title }}
+        run: |
+          git add -- "$FILE"
+          if git diff --cached --quiet; then echo "Καμία αλλαγή."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "form-$ISSUE_NUMBER"
+          git commit -m "$TITLE"
+          git push --force origin "form-$ISSUE_NUMBER"
+          if [ -z "$(gh pr list --head "form-$ISSUE_NUMBER" --state open --json number --jq '.[].number')" ]; then
+            gh pr create --head "form-$ISSUE_NUMBER" --title "$TITLE" --body "Closes #$ISSUE_NUMBER"
+          fi
+      - if: failure()
+        run: |
+          {
+            echo "Η φόρμα δεν μπόρεσε να γίνει Pull Request. Διόρθωσε αυτό που λέει το μήνυμα κάνοντας edit στο issue και θα ξαναδοκιμάσει μόνη της."
+            echo
+            echo '```'
+            tail -n 25 error.log 2>/dev/null | tr -d '`'
+            echo '```'
+          } > comment.md
+          gh issue comment "$ISSUE_NUMBER" --body-file comment.md

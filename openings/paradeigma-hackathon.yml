@@ -1,0 +1,13 @@
+type: hackathon
+title: Ομάδα για το πρώτο μας hackathon
+description: Δεν έχουμε ξαναπάει και δεν πειράζει αν δεν έχεις πάει ούτε εσύ. Θα βρεθούμε δύο φορές πριν, για να διαλέξουμε ιδέα.
+author: paradeigma-nikos
+contact: https://github.com/teo3670/aueb-hub
+posted: 2026-12-13
+event: paradeigma-hackathon
+seats:
+  - { role: Παρουσίαση, taken: true }
+  - { role: Design, taken: true }
+  - { role: Backend }
+  - { role: Data }
+example: true

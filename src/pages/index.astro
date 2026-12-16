@@ -1,0 +1,55 @@
+---
+import Base from '../layouts/Base.astro';
+import Opening from '../components/Opening.astro';
+import ProjectItem from '../components/ProjectItem.astro';
+import Event from '../components/Event.astro';
+import { openings, projects, upcoming } from '../lib/data';
+import { formUrl, path } from '../lib/site';
+---
+<Base>
+  <section class="wrap hero">
+    <h1>Βρες ομάδα για το project σου στο ΟΠΑ.</h1>
+    <div class="intro">
+      <p class="lede">Εδώ φαίνεται τι φτιάχνουν οι φοιτητές και ποιοι ψάχνουν άτομα, για startup ή για το επόμενο hackathon.</p>
+      <div class="actions">
+        <a class="button" href={formUrl('opening')}>Βάλε αγγελία</a>
+        <a href={path('/join/')}>Γίνε μέλος</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="painted wall" aria-labelledby="ads">
+    <div class="wrap">
+      <h2 id="ads" class="sr">Ανοιχτές αγγελίες</h2>
+      {openings.length ? (
+        <div class="board">{openings.slice(0, 3).map((o) => <Opening opening={o} />)}</div>
+      ) : (
+        <p class="none">Δεν υπάρχει ανοιχτή αγγελία αυτή τη στιγμή. Βάλε την πρώτη.</p>
+      )}
+      <a class="all" href={path('/openings/')}>Όλες οι αγγελίες</a>
+    </div>
+  </section>
+
+  <section class="wrap page">
+    <div class="head"><h2>Τι φτιάχνεται τώρα</h2><a href={path('/projects/')}>Όλα τα projects</a></div>
+    <ul>{projects.slice(0, 3).map((p) => <ProjectItem project={p} />)}</ul>
+  </section>
+
+  {upcoming[0] && (
+    <section class="wrap page next">
+      <div class="head"><h2>Επόμενο event</h2><a href={path('/events/')}>Όλα τα events</a></div>
+      <Event event={upcoming[0]} />
+    </section>
+  )}
+</Base>
+
+<style>
+  .hero { display: grid; gap: 1.8rem 3rem; align-items: end; padding-block: clamp(2rem, 5vw, 4rem) 3rem; }
+  @media (min-width: 60rem) { .hero { grid-template-columns: 3fr 2fr; } }
+  /* Η μπογιά ξεκινά πίσω από τις κόλλες, όπως στον διάδρομο. */
+  .wall { padding-bottom: 3rem; background: linear-gradient(var(--wall) 4.5rem, var(--paint) 4.5rem); }
+  .none { padding: 7rem 0 2rem; font-size: 1.3rem; }
+  .all { display: inline-block; margin-top: 2.2rem; font-weight: 600; }
+  .head { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; justify-content: space-between; align-items: baseline; margin-bottom: 1.5rem; }
+  .next { padding-top: 0; }
+</style>

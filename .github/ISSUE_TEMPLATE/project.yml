@@ -1,0 +1,30 @@
+name: Πρόσθεσε project
+description: Δείξε τι φτιάχνεις, ακόμα κι αν δεν έχει τελειώσει
+title: "Νέο project"
+body:
+  - type: markdown
+    attributes:
+      value: Χρειάζεται να έχεις ήδη προφίλ στο site.
+  - type: input
+    attributes: { label: Όνομα project }
+    validations: { required: true }
+  - type: input
+    attributes: { label: Τι κάνει, description: "Μία πρόταση, 20 έως 180 χαρακτήρες. Τι λύνει και για ποιον;" }
+    validations: { required: true }
+  - type: dropdown
+    attributes: { label: Κατάσταση, options: [Ιδέα, Σε εξέλιξη, Σε λειτουργία, Ολοκληρωμένο] }
+    validations: { required: true }
+  - type: input
+    attributes: { label: Ποιοι άλλοι το φτιάχνουν, description: "GitHub usernames. Πρέπει να είναι ήδη μέλη." }
+  - type: input
+    attributes: { label: Repo, placeholder: username/repo }
+  - type: input
+    attributes: { label: Demo, placeholder: "https://..." }
+  - type: input
+    attributes: { label: Εργαλεία, description: "Έως 6, με κόμμα ανάμεσα.", placeholder: "React, Supabase" }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: Πού θέλεις βοήθεια, description: "Ένα ανά γραμμή, έως 5." }
+  - type: textarea
+    attributes: { label: Πώς το έφτιαξες, description: "Το πρόβλημα, μια απόφαση που πήρες και τι θα έκανες αλλιώς. Δέχεται Markdown." }
+    validations: { required: true }

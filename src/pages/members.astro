@@ -1,0 +1,79 @@
+---
+import Base from '../layouts/Base.astro';
+import { members, projects } from '../lib/data';
+import { path } from '../lib/site';
+
+const people = members.map((m) => ({
+  ...m,
+  made: projects.filter((p) => p.data.makers.some((x) => x.id === m.id)),
+}));
+---
+<Base title="Μέλη">
+  <div class="wrap page">
+    <div class="intro">
+      <h1>Μέλη</h1>
+      <p class="lede">Από κάθε τμήμα, όχι μόνο όσοι γράφουν κώδικα.</p>
+      <a class="button" href={path('/join/')}>Γίνε μέλος</a>
+    </div>
+    <div class="search" hidden>
+      <label for="q">Ψάξε με δεξιότητα, τμήμα ή όνομα</label>
+      <input id="q" type="search" autocomplete="off" />
+    </div>
+    <p class="none" role="status" hidden>Κανένα μέλος δεν ταιριάζει. Δοκίμασε πιο γενική λέξη, π.χ. «design».</p>
+    <ul>
+      {people.map(({ id, data: m, made }) => (
+        <li id={id} data-member={[m.name, m.department, m.year, ...m.skills].join(' ')}>
+          <div>
+            <h2>{m.name}</h2>
+            <p class="soft">{m.year}, {m.department}</p>
+            {m.example && <span class="sample">Παράδειγμα</span>}
+          </div>
+          <div>
+            <p><strong>{m.skills.join(', ')}</strong></p>
+            {m.lookingFor && <p>Ψάχνει: {m.lookingFor}</p>}
+            {made.length > 0 && <p>Φτιάχνει: {made.map((p, i) => <>{i > 0 && ', '}<a href={path(`/projects/${p.id}/`)}>{p.data.title}</a></>)}</p>}
+            {m.repos.length > 0 && <p>Κώδικας: {m.repos.map((r, i) => <>{i > 0 && ', '}<a href={`https://github.com/${r}`}>{r.split('/')[1]}</a></>)}</p>}
+            {(m.github || m.linkedin || m.website) && (
+              <p class="links">
+                {m.github && <a href={`https://github.com/${m.github}`}>GitHub</a>}
+                {m.linkedin && <a href={m.linkedin}>LinkedIn</a>}
+                {m.website && <a href={m.website}>Site</a>}
+              </p>
+            )}
+          </div>
+        </li>
+      ))}
+    </ul>
+  </div>
+</Base>
+
+<script>
+  // Χωρίς τόνους και κεφαλαία, ώστε το «ερευνα» να βρίσκει την «Έρευνα».
+  const plain = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/ς/g, 'σ');
+  const input = document.querySelector<HTMLInputElement>('#q')!;
+  const none = document.querySelector<HTMLElement>('.none')!;
+  const rows = [...document.querySelectorAll<HTMLElement>('[data-member]')].map((el) => ({ el, text: plain(el.dataset.member!) }));
+  document.querySelector<HTMLElement>('.search')!.hidden = false;
+  input.addEventListener('input', () => {
+    const words = plain(input.value).split(/\s+/).filter(Boolean);
+    let shown = 0;
+    for (const { el, text } of rows) {
+      el.hidden = !words.every((w) => text.includes(w));
+      if (!el.hidden) shown++;
+    }
+    none.hidden = shown > 0;
+  });
+</script>
+
+<style>
+  .search { display: grid; gap: 0.35rem; max-width: 28rem; margin-top: 2.5rem; font-weight: 600; }
+  input { padding: 0.65rem 0.8rem; border: 2px solid var(--ink); border-radius: 0; background: #fff; color: inherit; font: inherit; font-weight: 400; }
+  .none { margin-top: 2rem; }
+  ul { margin-top: 2.5rem; }
+  li { display: grid; gap: 0.6rem 3rem; padding-block: 1.5rem; border-top: 1px solid var(--line); scroll-margin-top: 1rem; }
+  li:target { border-top: 6px solid var(--yellow); }
+  li > div { display: grid; gap: 0.35rem; align-content: start; }
+  h2 { font-size: 2rem; }
+  .links { display: flex; gap: 1.2rem; }
+  @media (min-width: 48rem) { li { grid-template-columns: 2fr 3fr; } }
+</style>

@@ -1,0 +1,66 @@
+---
+import '@fontsource-variable/sofia-sans';
+import '@fontsource-variable/sofia-sans-extra-condensed';
+import '../styles/global.css';
+import { path, REPO_URL } from '../lib/site';
+
+interface Props { title?: string; description?: string }
+const {
+  title,
+  description = 'Φοιτητές του ΟΠΑ που φτιάχνουν δικά τους projects και ψάχνουν ομάδα για startup ή hackathon.',
+} = Astro.props;
+const fullTitle = title ? `${title} | aueb hub` : 'aueb hub: βρες ομάδα για το project σου';
+const nav = [
+  ['/openings/', 'Αγγελίες'],
+  ['/projects/', 'Projects'],
+  ['/members/', 'Μέλη'],
+  ['/events/', 'Events'],
+  ['/join/', 'Συμμετοχή'],
+];
+const here = Astro.url.pathname;
+---
+<!doctype html>
+<html lang="el">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#f2f5f6" />
+    <link rel="icon" href={path('/favicon.svg')} type="image/svg+xml" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Πήγαινε στο περιεχόμενο</a>
+    <header class="wrap">
+      <a class="name" href={path('/')}>aueb hub</a>
+      <nav aria-label="Κύριο μενού">
+        {nav.map(([href, label]) => (
+          <a href={path(href)} aria-current={here.startsWith(path(href)) ? 'page' : undefined}>{label}</a>
+        ))}
+      </nav>
+    </header>
+    <main id="main"><slot /></main>
+    <footer>
+      <div class="wrap">
+        <p>Ανεξάρτητη πρωτοβουλία φοιτητών. Δεν είναι επίσημη σελίδα του Οικονομικού Πανεπιστημίου Αθηνών.</p>
+        <a href={REPO_URL}>Ο κώδικας στο GitHub</a>
+      </div>
+    </footer>
+  </body>
+</html>
+
+<style>
+  .skip { position: absolute; left: -999px; }
+  .skip:focus { left: 1rem; top: 1rem; z-index: 2; padding: 0.5rem 1rem; background: #fff; }
+  header { display: flex; flex-wrap: wrap; gap: 0.4rem 2rem; align-items: baseline; justify-content: space-between; padding-block: 1.2rem; }
+  .name { font: 900 2rem/1 var(--display); text-decoration: none; }
+  nav { display: flex; flex-wrap: wrap; gap: 0 1.3rem; }
+  nav a { padding-block: 0.35rem; text-decoration: none; font-weight: 550; }
+  nav a:hover, nav a[aria-current] { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 0.4em; }
+  @media (max-width: 30rem) { nav { gap: 0 0.75rem; font-size: 0.98rem; } }
+  footer { border-top: 1px solid var(--line); font-size: 0.95rem; }
+  footer div { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; justify-content: space-between; padding-block: 1.6rem; }
+</style>

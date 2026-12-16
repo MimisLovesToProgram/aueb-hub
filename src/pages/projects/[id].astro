@@ -1,0 +1,51 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Opening from '../../components/Opening.astro';
+import Stats from '../../components/Stats.astro';
+import { memberName, openings, projects } from '../../lib/data';
+import { path } from '../../lib/site';
+
+export function getStaticPaths() {
+  return projects.map((project) => ({ params: { id: project.id }, props: { project } }));
+}
+const { project } = Astro.props;
+const p = project.data;
+const { Content } = await render(project);
+const related = openings.filter((o) => o.data.project?.id === project.id);
+---
+<Base title={p.title} description={p.summary}>
+  <div class="wrap page">
+    <div class="intro">
+      <h1>{p.title}</h1>
+      <p class="lede">{p.summary}</p>
+      {p.example && <span class="sample">Παράδειγμα</span>}
+      {(p.demo || p.repo) && (
+        <div class="actions">
+          {p.demo && <a class="button" href={p.demo}>Δοκίμασέ το</a>}
+          {p.repo && <a href={`https://github.com/${p.repo}`}>Ο κώδικας στο GitHub</a>}
+        </div>
+      )}
+    </div>
+    <div class="cols">
+      <div class="prose"><Content /></div>
+      <aside>
+        <div><h2>Ποιοι το φτιάχνουν</h2>
+          <ul>{p.makers.map((m) => <li><a href={path(`/members/#${m.id}`)}>{memberName(m.id)}</a></li>)}</ul></div>
+        {p.helpWanted.length > 0 && <div><h2>Ζητάει βοήθεια</h2><ul class="dots">{p.helpWanted.map((h) => <li>{h}</li>)}</ul></div>}
+        <div><h2>Κατάσταση</h2><p>{p.status}</p>{p.repo && <Stats repo={p.repo} />}</div>
+        <div><h2>Εργαλεία</h2><p>{p.tags.join(', ')}</p></div>
+      </aside>
+    </div>
+    {related.length > 0 && <div class="board">{related.map((o) => <Opening opening={o} level="h2" />)}</div>}
+  </div>
+</Base>
+
+<style>
+  .cols { display: grid; gap: 2.5rem 4rem; margin-block: 2.5rem; }
+  @media (min-width: 56rem) { .cols { grid-template-columns: 1fr 20rem; } }
+  .prose > :global(:first-child) { margin-top: 0; }
+  aside { display: grid; gap: 1.6rem; align-content: start; }
+  aside h2 { font-size: 1.6rem; margin-bottom: 0.3rem; }
+  .dots { padding-left: 1.1rem; list-style: disc; }
+</style>

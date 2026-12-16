@@ -1,0 +1,12 @@
+type: project
+title: Εφαρμογή για κοινά έξοδα συγκατοίκων
+description: Το backend δουλεύει και το δοκιμάζουν δύο σπίτια. Λείπει κάποιος να φτιάξει την οθόνη και κάποιος να μιλήσει με χρήστες.
+author: paradeigma-anna
+contact: https://github.com/teo3670/aueb-hub
+posted: 2026-12-14
+hours: 4 ώρες την εβδομάδα
+seats:
+  - { role: Backend, taken: true }
+  - { role: Frontend }
+  - { role: Έρευνα χρηστών }
+example: true

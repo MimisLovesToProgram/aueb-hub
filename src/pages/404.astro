@@ -1,0 +1,11 @@
+---
+import Base from '../layouts/Base.astro';
+import { path } from '../lib/site';
+---
+<Base title="Δεν βρέθηκε">
+  <div class="wrap page intro">
+    <h1>Αυτή η σελίδα κατέβηκε.</h1>
+    <p class="lede">Μπορεί η διεύθυνση να έχει λάθος ή το project να αφαιρέθηκε.</p>
+    <a class="button" href={path('/openings/')}>Δες τις αγγελίες</a>
+  </div>
+</Base>
