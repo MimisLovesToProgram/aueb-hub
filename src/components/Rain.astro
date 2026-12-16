@@ -4,7 +4,7 @@
 interface Props { inside?: boolean }
 const { inside = false } = Astro.props;
 ---
-<canvas class:list={['rain', { inside }]} data-head={inside ? '255 255 255' : '0 70 30'} data-trail={inside ? '109 255 159' : '0 107 45'} aria-hidden="true"></canvas>
+<canvas class:list={['rain', { inside }]} aria-hidden="true"></canvas>
 
 <script>
   const LINES = [
@@ -21,7 +21,8 @@ const { inside = false } = Astro.props;
 
   function rain(canvas: HTMLCanvasElement) {
     const ctx = canvas.getContext('2d')!;
-    const { head: headColor, trail: trailColor } = canvas.dataset;
+    let headColor = '';
+    let trailColor = '';
     let drops: { text: string; row: number; speed: number }[] = [];
     let rows = 0;
     let width = 0;
@@ -39,6 +40,12 @@ const { inside = false } = Astro.props;
         }
       });
     }
+    function paint() {
+      const style = getComputedStyle(canvas);
+      headColor = style.getPropertyValue('--rain-head');
+      trailColor = style.getPropertyValue('--rain-trail');
+      draw();
+    }
     function resize() {
       const scale = Math.min(devicePixelRatio, 2);
       width = canvas.clientWidth;
@@ -51,8 +58,9 @@ const { inside = false } = Astro.props;
       rows = Math.ceil(height / SIZE);
       drops = Array.from({ length: Math.ceil(width / COLUMN) }, (_, i) =>
         drops[i] ?? { text: pick(), row: Math.random() * (rows + TRAIL), speed: speed() });
-      draw();
+      paint();
     }
+    addEventListener('themechange', paint);
     new ResizeObserver(resize).observe(canvas);
     document.fonts.ready.then(resize);
     return () => {
@@ -78,6 +86,6 @@ const { inside = false } = Astro.props;
 <style>
   .rain { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100%; opacity: 0.5; }
   /* Στο hero πέφτει στις δύο άκρες, μακριά από τον τίτλο. */
-  .inside { position: absolute; z-index: 0; opacity: 0.6; mask-image: linear-gradient(90deg, #000, transparent 30% 70%, #000); }
+  .inside { --rain-head: 255 255 255; --rain-trail: 109 255 159; position: absolute; z-index: 0; opacity: 0.6; mask-image: linear-gradient(90deg, #000, transparent 30% 70%, #000); }
   @media (max-width: 48rem) { .inside { opacity: 0.22; mask-image: none; } }
 </style>

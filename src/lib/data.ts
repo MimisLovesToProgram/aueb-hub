@@ -65,3 +65,22 @@ export const eventTitle = (id: string) => all.events.find((e) => e.id === id)!.d
 
 export const formatDate = (d: Date) =>
   d.toLocaleDateString('el-GR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+
+/** Η n-οστή ώρα του πεδίου time («18:00–22:00») ως στιγμή, σε ώρα Αθήνας. */
+function moment({ data: e }: CollectionEntry<'events'>, n: number) {
+  const time = e.time?.match(/\d{1,2}:\d{2}/g)?.[n]?.padStart(5, '0');
+  if (!time) return;
+  const utc = new Date(`${e.date.toISOString().slice(0, 10)}T${time}:00Z`);
+  const zone = new Intl.DateTimeFormat('en', { timeZone: 'Europe/Athens', timeZoneName: 'longOffset' });
+  const offset = zone.formatToParts(utc).find((p) => p.type === 'timeZoneName')!.value.replace('GMT', '');
+  return utc.toISOString().replace('.000Z', offset);
+}
+export const startsAt = (e: CollectionEntry<'events'>) => moment(e, 0);
+/** Χωρίς ώρα λήξης υπολογίζουμε δύο ώρες. Αν λήγει μετά τα μεσάνυχτα, είναι η επόμενη μέρα. */
+export function endsAt(e: CollectionEntry<'events'>) {
+  const start = startsAt(e);
+  if (!start) return;
+  const end = moment(e, 1);
+  if (!end) return new Date(Date.parse(start) + 2 * 3_600_000).toISOString();
+  return new Date(Date.parse(end) + (Date.parse(end) <= Date.parse(start) ? DAY : 0)).toISOString();
+}

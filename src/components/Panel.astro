@@ -1,13 +1,19 @@
 ---
-// Πάνελ με χρωματιστή μπάρα τίτλου. Η σελίδα είναι μια στοίβα από τέτοια.
-interface Props { title: string; level?: 'h1' | 'h2'; cmd?: string; more?: [href: string, label: string] }
-const { title, level: Title = 'h2', cmd, more } = Astro.props;
+// Πάνελ με τίτλο σε λωρίδα που στενεύει, όπως οι λωρίδες της αρχικής.
+// Δίπλα στον τίτλο τρέχει η ηχώ του, μόνο με περίγραμμα.
 import Prompt from './Prompt.astro';
+interface Props { title: string; level?: 'h1' | 'h2'; cmd?: string; more?: [href: string, label: string]; tone?: 'deep' | 'dark' | 'mint' }
+const { title, level: Title = 'h2', cmd, more, tone = 'deep' } = Astro.props;
+const echo = Array.from({ length: Math.ceil(70 / title.length) }, () => title);
 ---
 <section class="panel">
-  <div class="bar deep">
+  <div class:list={['bar', tone]}>
     {cmd && <Prompt cmd={cmd} />}
-    <Title>{title}</Title>
+    <div class="line">
+      {title.length < 24 && <span class="echo" aria-hidden="true">{echo.map((t) => <span class="hollow">{t}</span>)}</span>}
+      <Title>{title}</Title>
+      {title.length < 24 && <span class="echo" aria-hidden="true">{echo.map((t) => <span class="hollow">{t}</span>)}</span>}
+    </div>
   </div>
   <div class="body">
     <slot />
@@ -17,4 +23,9 @@ import Prompt from './Prompt.astro';
 
 <style>
   .more { margin-top: 1.6rem; text-align: right; }
+  .line { display: flex; justify-content: center; align-items: center; gap: 0.6em; width: 100%; }
+  .line > * { flex: none; }
+  .line > :not(.echo) { max-width: 100%; }
+  .echo { display: flex; gap: 0.6em; font: 700 clamp(1.8rem, 4vw, 2.9rem) / 1.1 var(--display); letter-spacing: -0.03em; white-space: nowrap; opacity: 0.55; }
+  @media (max-width: 40rem) { .line, .echo { gap: 0.45em; } }
 </style>

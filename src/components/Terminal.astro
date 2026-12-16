@@ -20,7 +20,7 @@ const entries = [
 ];
 const sections = { openings: path('/openings/'), projects: path('/projects/'), members: path('/members/'), events: path('/events/'), join: path('/join/') };
 const json = JSON.stringify({ entries, sections }).replace(/</g, '\\u003c');
-const tries = ['frontend', 'hackathon', 'help'];
+const tries = ['frontend', 'hackathon', 'party', 'help'];
 ---
 <div class="term mono dark" hidden>
   <div class="log" role="log" aria-label="Αποτελέσματα"></div>
@@ -33,6 +33,8 @@ const tries = ['frontend', 'hackathon', 'help'];
 <script type="application/json" id="term-data" set:html={json} />
 
 <script>
+  import { confetti } from '../lib/confetti';
+
   interface Entry { kind: string; title: string; url: string; text: string }
   const { entries, sections } = JSON.parse(document.querySelector('#term-data')!.textContent!) as {
     entries: Entry[];
@@ -82,10 +84,15 @@ const tries = ['frontend', 'hackathon', 'help'];
     const arg = rest.join(' ');
     const section = names[plain(arg).replace(/\/$/, '')];
     if (command === 'clear') log.replaceChildren();
+    else if (command === 'party') {
+      print('Καλή επιτυχία με το project σου!');
+      confetti();
+    }
     else if (command === 'help' || command === 'βοηθεια') {
       print('design         ψάχνει παντού τη λέξη');
       print('ls             δείχνει τις σελίδες');
       print('cd projects    ανοίγει μια σελίδα');
+      print('party          δοκίμασέ το');
       print('clear          καθαρίζει την οθόνη');
     } else if (command === 'ls' && !arg) {
       print(Object.keys(sections).map((s) => `${s}/`).join('  '));

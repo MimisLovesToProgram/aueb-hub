@@ -3,15 +3,21 @@ import Panel from '../components/Panel.astro';
 import Base from '../layouts/Base.astro';
 import Event from '../components/Event.astro';
 import { past, upcoming } from '../lib/data';
+import { formUrl, path } from '../lib/site';
+
+// webcal: το ημερολόγιο ρωτά αν θέλεις εγγραφή, αντί να κατεβάσει αρχείο.
+const feed = new URL(path('/events.ics'), Astro.site).href.replace(/^https?/, 'webcal');
+const real = upcoming.some((e) => !e.data.example);
 ---
 <Base title="Events">
   <div class="page">
     <Panel title="Events" level="h1" cmd="cat events.log"><div class="intro">
       <p class="lede">Hackathons, βραδιές κώδικα και τι βγήκε από το καθένα.</p>
+      {real && <p><a href={feed}>Κάνε εγγραφή στο ημερολόγιο</a> και κάθε νέο event μπαίνει μόνο του στο κινητό σου.</p>}
     </div></Panel>
-    <Panel title="Έρχονται">
-      {upcoming.length ? upcoming.map((e) => <Event event={e} />) : <p>Δεν έχει οριστεί κάτι ακόμα. Αν ξέρεις κάποιο hackathon, βάλε αγγελία για ομάδα.</p>}
+    <Panel title="Έρχονται" tone="dark">
+      {upcoming.length ? upcoming.map((e) => <Event event={e} />) : <div class="empty"><p><strong>Δεν έχει οριστεί κάτι ακόμα</strong></p><p>Ξέρεις κάποιο hackathon; Μάζεψε ομάδα από τώρα.</p><a class="button" href={formUrl('opening')}>Βάλε αγγελία</a></div>}
     </Panel>
-    {past.length > 0 && <Panel title="Έγιναν">{past.map((e) => <Event event={e} />)}</Panel>}
+    {past.length > 0 && <Panel title="Έγιναν" tone="mint">{past.map((e) => <Event event={e} />)}</Panel>}
   </div>
 </Base>

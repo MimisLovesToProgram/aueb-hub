@@ -1,4 +1,6 @@
 ---
+import Boot from '../components/Boot.astro';
+import Strips from '../components/Strips.astro';
 import Base from '../layouts/Base.astro';
 import Opening from '../components/Opening.astro';
 import Event from '../components/Event.astro';
@@ -6,23 +8,32 @@ import Panel from '../components/Panel.astro';
 import Prompt from '../components/Prompt.astro';
 import Rain from '../components/Rain.astro';
 import Terminal from '../components/Terminal.astro';
-import { memberName, openings, projects, upcoming } from '../lib/data';
+import { formatDate, memberName, members, openings, projects, upcoming } from '../lib/data';
 import { formUrl, path } from '../lib/site';
+
+const next = upcoming.find((e) => !e.data.example)?.data;
+const real = projects.filter((p) => !p.data.example).slice(0, 4).map((p) => p.data.title);
+const strips = [
+  { href: path('/openings/'), label: 'Αγγελίες: βρες ομάδα', words: ['Βρες ομάδα', 'startup', 'hackathon', 'project'] },
+  { href: path('/events/'), label: next ? `Επόμενο event: ${next.title}` : 'Events', words: next ? [next.title, formatDate(next.date), next.place, next.kind] : ['Hackathons', 'Βραδιές κώδικα'] },
+  { href: path('/projects/'), label: 'Projects', words: real.length ? ['Projects', ...real] : ['Φτιάξε κάτι', 'Δείξε το'] },
+];
+const count = (list: { data: { example?: boolean } }[]) => list.filter((e) => !e.data.example).length;
+const boot = [
+  'mount /aueb-hub',
+  `load members   ${count(members)}`,
+  `load projects  ${count(projects)}`,
+  `load events    ${count(upcoming)}`,
+];
 ---
 <Base>
+  <Boot lines={boot} />
   <div class="page">
     <section class="panel">
-      <script is:inline>
-        // Η εισαγωγή παίζει μία φορά ανά επίσκεψη.
-        try {
-          if (sessionStorage.getItem('intro')) document.documentElement.classList.add('seen');
-          sessionStorage.setItem('intro', '1');
-        } catch {}
-      </script>
       <div class="bar deep hero holo">
         <Rain inside />
         <Prompt cmd="./vres-omada" />
-        <h1>Βρες <span class="pixel holo-text">ομάδα</span> για το project σου στο ΟΠΑ.</h1>
+        <h1 class="plain">Βρες <span class="pixel holo-text">ομάδα</span> για το <span class="hollow">project</span> σου στο ΟΠΑ.</h1>
       </div>
       <div class="body welcome">
         <div class="intro">
@@ -42,8 +53,10 @@ import { formUrl, path } from '../lib/site';
       </div>
     </section>
 
+    <Strips strips={strips} />
+
     {upcoming.length > 0 && (
-      <Panel title="Επόμενα events" more={[path('/events/'), 'Όλα τα events']}>
+      <Panel title="Επόμενα events" tone="dark" more={[path('/events/'), 'Όλα τα events']}>
         {upcoming.slice(0, 2).map((e) => <Event event={e} />)}
       </Panel>
     )}
@@ -56,7 +69,7 @@ import { formUrl, path } from '../lib/site';
       )}
     </Panel>
 
-    <Panel title="Πρόσφατα projects" more={[path('/projects/'), 'Όλα τα projects']}>
+    <Panel title="Πρόσφατα projects" tone="mint" more={[path('/projects/'), 'Όλα τα projects']}>
       <ul class="dots list">
         {projects.slice(0, 8).map(({ id, data: p }) => (
           <li>
@@ -69,7 +82,7 @@ import { formUrl, path } from '../lib/site';
 </Base>
 
 <style>
-  .hero { position: relative; padding: clamp(1.6rem, 4vw, 3rem) 1.2rem; }
+  .hero { --t: clamp(0.8rem, 3vw, 2.2rem); padding: calc(var(--t) + clamp(1rem, 3vw, 2rem)) 1.2rem; }
   .hero > :global(:not(.rain)) { position: relative; }
   .hero h1 { max-width: 15em; font: 700 clamp(2.3rem, 5.4vw, 4.2rem) / 1.04 var(--display); letter-spacing: -0.04em; }
   .pixel { font-size: 1.22em; line-height: 0.8; }
@@ -78,10 +91,7 @@ import { formUrl, path } from '../lib/site';
   .list { display: grid; gap: 0.8rem; }
   @media (min-width: 60rem) { .welcome { grid-template-columns: 1fr 1fr; } }
 
-  /* Μόλις γραφτεί η εντολή, ο τίτλος τυπώνεται γραμμή γραμμή. */
-  @media (prefers-reduced-motion: no-preference) {
-    h1 { animation: print 0.35s 0.55s steps(6) both; }
-    :global(.seen) h1 { animation: none; }
-  }
+  /* Μετά την εισαγωγή ο τίτλος τυπώνεται γραμμή γραμμή. */
+  :global(.booting) h1 { animation: print 0.4s 1.5s steps(6) both; }
   @keyframes print { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(-2rem); } }
 </style>
