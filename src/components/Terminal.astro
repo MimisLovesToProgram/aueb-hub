@@ -1,0 +1,137 @@
+---
+import { members, openings, projects, upcoming, past } from '../lib/data';
+import { path } from '../lib/site';
+
+const kinds = { project: 'project', hackathon: 'hackathon', available: 'διαθέσιμος διαθέσιμη' };
+const entries = [
+  ...openings.map(({ data: o }) => ({
+    kind: 'Αγγελία', title: o.title, url: path('/openings/'),
+    text: [o.title, o.description, kinds[o.type], ...o.skills, ...o.seats.filter((s) => !s.taken).map((s) => s.role)].join(' '),
+  })),
+  ...projects.map(({ id, data: p }) => ({
+    kind: 'Project', title: p.title, url: path(`/projects/${id}/`), text: [p.title, p.summary, ...p.tags, ...p.helpWanted].join(' '),
+  })),
+  ...members.map(({ id, data: m }) => ({
+    kind: 'Μέλος', title: m.name, url: path(`/members/#${id}`), text: [m.name, m.department, m.lookingFor, ...m.skills].join(' '),
+  })),
+  ...[...upcoming, ...past].map(({ id, data: e }) => ({
+    kind: 'Event', title: e.title, url: path(`/events/#${id}`), text: [e.title, e.kind, e.place].join(' '),
+  })),
+];
+const sections = { openings: path('/openings/'), projects: path('/projects/'), members: path('/members/'), events: path('/events/'), join: path('/join/') };
+const json = JSON.stringify({ entries, sections }).replace(/</g, '\\u003c');
+const tries = ['frontend', 'hackathon', 'help'];
+---
+<div class="term mono dark" hidden>
+  <div class="log" role="log" aria-label="Αποτελέσματα"></div>
+  <form>
+    <label for="cmd"><span aria-hidden="true">$</span><span class="sr">Ψάξε ή γράψε εντολή</span></label>
+    <input id="cmd" type="text" placeholder="γράψε τι ψάχνεις" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" />
+  </form>
+  <p class="soft">Δοκίμασε: {tries.map((t) => <button type="button" data-try={t}>{t}</button>)}</p>
+</div>
+<script type="application/json" id="term-data" set:html={json} />
+
+<script>
+  interface Entry { kind: string; title: string; url: string; text: string }
+  const { entries, sections } = JSON.parse(document.querySelector('#term-data')!.textContent!) as {
+    entries: Entry[];
+    sections: Record<string, string>;
+  };
+  const term = document.querySelector<HTMLElement>('.term')!;
+  const log = term.querySelector<HTMLElement>('.log')!;
+  const input = term.querySelector<HTMLInputElement>('input')!;
+  const plain = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/ς/g, 'σ');
+  const index = entries.map((e) => ({ ...e, text: plain(`${e.kind} ${e.text}`) }));
+  const names: Record<string, string> = {
+    openings: 'openings', aggelies: 'openings', αγγελιεσ: 'openings',
+    projects: 'projects', members: 'members', meli: 'members', μελη: 'members',
+    events: 'events', join: 'join', συμμετοχη: 'join',
+  };
+  const history: string[] = [];
+  let at = 0;
+
+  // Πάντα textContent: ό,τι γράφει ο επισκέπτης ή ένα μέλος μένει απλό κείμενο.
+  function print(text: string, className = '') {
+    const line = document.createElement('p');
+    line.textContent = text;
+    line.className = className;
+    log.append(line);
+    return line;
+  }
+  function list(found: Entry[]) {
+    for (const e of found.slice(0, 8)) {
+      const line = print(`${e.kind.padEnd(8)} `, 'hit');
+      const link = document.createElement('a');
+      link.href = e.url;
+      link.textContent = e.title;
+      line.append(link);
+    }
+    if (found.length > 8) print(`και ${found.length - 8} ακόμα. Γράψε πιο συγκεκριμένη λέξη.`, 'soft');
+  }
+  function search(query: string) {
+    const words = plain(query).split(/\s+/).filter(Boolean);
+    const found = index.filter((e) => words.every((w) => e.text.includes(w)));
+    if (found.length) list(found);
+    else print(`Τίποτα για «${query}». Δοκίμασε άλλη λέξη ή βάλε αγγελία.`);
+  }
+  function run(raw: string) {
+    print(`$ ${raw}`, 'echo');
+    const [first, ...rest] = raw.split(/\s+/);
+    const command = plain(first);
+    const arg = rest.join(' ');
+    const section = names[plain(arg).replace(/\/$/, '')];
+    if (command === 'clear') log.replaceChildren();
+    else if (command === 'help' || command === 'βοηθεια') {
+      print('design         ψάχνει παντού τη λέξη');
+      print('ls             δείχνει τις σελίδες');
+      print('cd projects    ανοίγει μια σελίδα');
+      print('clear          καθαρίζει την οθόνη');
+    } else if (command === 'ls' && !arg) {
+      print(Object.keys(sections).map((s) => `${s}/`).join('  '));
+    } else if (command === 'cd' || command === 'ls') {
+      if (section) location.href = sections[section];
+      else print(`Δεν υπάρχει σελίδα «${arg}». Γράψε ls για να δεις ποιες υπάρχουν.`);
+    } else if ((command === 'find' || command === 'grep') && arg) search(arg);
+    else search(raw);
+    log.scrollTop = log.scrollHeight;
+  }
+
+  term.hidden = false;
+  const focus = () => location.hash === '#cmd' && input.focus();
+  focus();
+  addEventListener('hashchange', focus);
+  term.querySelector('form')!.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const raw = input.value.trim();
+    if (!raw) return;
+    history.push(raw);
+    at = history.length;
+    input.value = '';
+    run(raw);
+  });
+  input.addEventListener('keydown', (event) => {
+    if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+    event.preventDefault();
+    at = Math.min(history.length, Math.max(0, at + (event.key === 'ArrowUp' ? -1 : 1)));
+    input.value = history[at] ?? '';
+  });
+  term.querySelectorAll<HTMLButtonElement>('[data-try]').forEach((b) => b.addEventListener('click', () => run(b.dataset.try!)));
+</script>
+
+<style>
+  .term { display: grid; gap: 0.7rem; align-content: start; padding: 1.1rem 1.2rem; background: var(--surface); }
+  .log { max-height: 17rem; overflow-y: auto; }
+  .log:empty { display: none; }
+  .log :global(p) { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .log :global(.echo) { color: var(--strong); }
+  .log :global(.echo:not(:first-child)) { margin-top: 0.7rem; }
+  .log :global(.hit) { padding-left: 9ch; text-indent: -9ch; color: var(--dim); }
+  form { display: flex; align-items: center; gap: 1ch; font-size: 1.15rem; }
+  form:focus-within { outline: 1px solid var(--line); outline-offset: 0.35rem; }
+  label { color: var(--accent); }
+  input { flex: 1; min-width: 0; padding: 0.3rem 0; border: 0; outline: 0; background: none; color: var(--strong); font: inherit; caret-color: var(--accent); caret-shape: block; }
+  input::placeholder { color: var(--dim); opacity: 1; }
+  button { padding: 0; margin-right: 2ch; border: 0; background: none; color: var(--accent); font: inherit; text-decoration: underline; text-underline-offset: 0.25em; cursor: pointer; }
+  button:hover { background: var(--accent); color: var(--on-accent); }
+</style>

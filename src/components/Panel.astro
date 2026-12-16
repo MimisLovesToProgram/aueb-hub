@@ -1,0 +1,20 @@
+---
+// Πάνελ με χρωματιστή μπάρα τίτλου. Η σελίδα είναι μια στοίβα από τέτοια.
+interface Props { title: string; level?: 'h1' | 'h2'; cmd?: string; more?: [href: string, label: string] }
+const { title, level: Title = 'h2', cmd, more } = Astro.props;
+import Prompt from './Prompt.astro';
+---
+<section class="panel">
+  <div class="bar deep">
+    {cmd && <Prompt cmd={cmd} />}
+    <Title>{title}</Title>
+  </div>
+  <div class="body">
+    <slot />
+    {more && <p class="more"><a class="mono" data-scramble href={more[0]}>{more[1]}</a></p>}
+  </div>
+</section>
+
+<style>
+  .more { margin-top: 1.6rem; text-align: right; }
+</style>

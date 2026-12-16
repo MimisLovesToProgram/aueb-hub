@@ -85,10 +85,12 @@ const events = defineCollection({
   loader: glob({ pattern: '*.md', base: './events' }),
   schema: z.strictObject({
     title: z.string().min(3).max(80),
-    kind: z.enum(['Hackathon', 'Coding session', 'Code review night', 'Παρουσίαση']),
+    kind: z.enum(['Hackathon', 'Coding session', 'Code review night', 'Meetup', 'Παρουσίαση']),
     date: z.coerce.date(),
     endDate: z.coerce.date().optional(),
+    time: z.string().max(20).optional(),
     place: z.string().max(80),
+    host: z.string().max(60).optional(), // όταν το διοργανώνει κάποιος άλλος
     url: link.optional(),
     teams: z
       .array(

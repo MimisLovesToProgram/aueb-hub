@@ -38,6 +38,8 @@ function withoutExamples<T extends { data: { example: boolean } }>(list: T[]): T
 export const isPast = (e: CollectionEntry<'events'>) =>
   (e.data.endDate ?? e.data.date).getTime() + DAY <= Date.now();
 
+export const daysUntil = (e: CollectionEntry<'events'>) => Math.ceil((e.data.date.getTime() - Date.now()) / DAY);
+
 export const daysLeft = (o: CollectionEntry<'openings'>) =>
   Math.ceil((o.data.posted.getTime() + OPENING_DAYS * DAY - Date.now()) / DAY);
 

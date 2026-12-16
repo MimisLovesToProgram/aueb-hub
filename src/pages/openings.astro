@@ -1,4 +1,5 @@
 ---
+import Panel from '../components/Panel.astro';
 import Base from '../layouts/Base.astro';
 import Opening from '../components/Opening.astro';
 import { openings, OPENING_DAYS } from '../lib/data';
@@ -6,21 +7,20 @@ import { formUrl } from '../lib/site';
 const filters = [['all', 'Όλες'], ['project', 'Projects'], ['hackathon', 'Hackathons'], ['available', 'Διαθέσιμα άτομα']];
 ---
 <Base title="Αγγελίες">
-  <div class="wrap page intro">
-    <h1>Αγγελίες</h1>
-    <p class="lede">Κάθε χαρτάκι είναι μια θέση. Όσα λείπουν έχουν καλυφθεί. Οι αγγελίες κατεβαίνουν μόνες τους σε {OPENING_DAYS} ημέρες.</p>
+  <div class="page">
+  <Panel title="Αγγελίες" level="h1" cmd="ls aggelies/"><div class="intro">
+    <p class="lede">Το [x] σημαίνει ότι η θέση καλύφθηκε. Οι αγγελίες κατεβαίνουν μόνες τους σε {OPENING_DAYS} ημέρες.</p>
     <a class="button" href={formUrl('opening')}>Βάλε αγγελία</a>
-  </div>
-  <div class="painted">
-    <div class="wrap page">
+  </div></Panel>
+  <div>
       {openings.length > 0 && (
         <div class="filters" role="group" aria-label="Είδος αγγελίας" hidden>
           {filters.map(([value, label]) => <button type="button" data-filter={value} aria-pressed={value === 'all' ? 'true' : 'false'}>{label}</button>)}
         </div>
       )}
       <div class="board">{openings.map((o) => <Opening opening={o} level="h2" />)}</div>
-      <p class="none" role="status" hidden={openings.length > 0}>Δεν υπάρχει ανοιχτή αγγελία εδώ. Βάλε την πρώτη.</p>
-    </div>
+      <p class="none plate" role="status" hidden={openings.length > 0}>Δεν υπάρχει ανοιχτή αγγελία εδώ. Βάλε την πρώτη.</p>
+  </div>
   </div>
 </Base>
 
@@ -46,8 +46,8 @@ const filters = [['all', 'Όλες'], ['project', 'Projects'], ['hackathon', 'Ha
 </script>
 
 <style>
-  .filters { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 2rem; }
-  button { padding: 0.5rem 1rem; border: 2px solid #fff; background: none; color: #fff; font: 600 1rem/1.3 var(--body); cursor: pointer; }
-  button[aria-pressed='true'] { background: #fff; color: var(--ink); }
-  .none { font-size: 1.3rem; }
+  .filters { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 2.4rem; }
+  button { padding: 0.4rem 0.9rem; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: 400 0.9375rem/1.6 var(--mono); cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  button[aria-pressed='true'] { border-color: var(--accent); background: var(--accent); color: var(--on-accent); font-weight: 700; }
 </style>

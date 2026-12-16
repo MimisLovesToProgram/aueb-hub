@@ -4,7 +4,6 @@ description: Δεν έχουμε ξαναπάει και δεν πειράζει
 author: paradeigma-nikos
 contact: https://github.com/teo3670/aueb-hub
 posted: 2026-12-13
-event: paradeigma-hackathon
 seats:
   - { role: Παρουσίαση, taken: true }
   - { role: Design, taken: true }

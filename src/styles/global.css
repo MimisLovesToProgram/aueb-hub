@@ -1,72 +1,152 @@
-/* Ο τοίχος της σχολής: ανοιχτός πάνω, λαδομπογιά κάτω, χρωματιστές κόλλες επάνω του. */
+/* Η παλέτα του portfolio (χαρτί, μελάνι, ένα δυνατό χρώμα) με πράσινα terminal στη θέση του μπλε.
+   Τα components ξέρουν μόνο ρόλους. Οι κλάσεις deep, dark και mint αλλάζουν όλους τους ρόλους μαζί. */
 :root {
-  --wall: #f2f5f6;
-  --paint: #2c5a61;
-  --ink: #191d52;
-  --ink-soft: #4b4f78;
-  --line: #c3ccd3;
-  --yellow: #ffe05a;
-  --pink: #ffacc0;
-  --sky: #a9d8f7;
+  --paper: #fafaf7;
+  --paper-2: #f1f1ec;
 
-  --display: 'Sofia Sans Extra Condensed Variable', 'Arial Narrow', sans-serif;
-  --body: 'Sofia Sans Variable', system-ui, sans-serif;
-  --page: 72rem;
-  --gutter: clamp(1.1rem, 4vw, 2.5rem);
+  --surface: #fff;
+  --ink: #2a2a28;
+  --strong: #0a0a0a;
+  --dim: #62625d;
+  --line: #d3d8d1;
+  --accent: #006b2d;
+  --on-accent: #fff;
+  --blend: multiply;
+  --shine: 0.3;
+
+  --pixel: 'Handjet Variable', 'JetBrains Mono Variable', monospace;
+  /* Space Grotesk και Geist δεν έχουν ελληνικά: τα γράμματα αυτά τα δίνει η Inter. */
+  --display: 'Space Grotesk Variable', 'Inter Variable', system-ui, sans-serif;
+  --sans: 'Geist Variable', 'Inter Variable', system-ui, sans-serif;
+  --mono: 'JetBrains Mono Variable', ui-monospace, Menlo, monospace;
+  --gutter: clamp(1rem, 3vw, 2.5rem);
 
   color-scheme: light;
 }
+.deep {
+  --surface: #006b2d; --ink: #e4f6e9; --strong: #fff; --dim: #bfe3ca; --line: #4d9a6b;
+  --accent: #6dff9f; --on-accent: #00260f; --blend: screen; --shine: 0.13;
+}
+.dark {
+  --surface: #000; --ink: #cfead6; --strong: #fff; --dim: #86b593; --line: #28663c;
+  --accent: #3dff7f; --on-accent: #000; --blend: screen; --shine: 0.3; color-scheme: dark;
+}
+.mint {
+  --surface: #c4f5d2; --ink: #12321e; --strong: #04140a; --dim: #35604a; --line: #7cc796;
+  --accent: #006b2d; --on-accent: #fff;
+}
+.deep, .dark, .mint { color: var(--ink); }
 
 *, *::before, *::after { box-sizing: border-box; }
 body {
   margin: 0;
-  min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background: var(--wall);
+  min-height: 100vh;
   color: var(--ink);
-  font: 400 1.0625rem/1.55 var(--body);
+  font: 400 1.0625rem/1.6 var(--sans);
 }
-main { flex: 1; }
+html { background: var(--paper); }
+:is(.prompt, .cap, .button, .sample, .actions, .mono) { font-family: var(--mono); font-variant-ligatures: none; font-size: 1rem; }
 h1, h2, h3, p, ul, dl, dd { margin: 0; }
 ul { padding: 0; list-style: none; }
-h1, h2, h3 { font-family: var(--display); font-weight: 800; line-height: 1; text-wrap: balance; }
-h1 { font-size: clamp(3.2rem, 9vw, 6.5rem); line-height: 0.92; letter-spacing: -0.01em; }
-h2 { font-size: clamp(2.2rem, 4.5vw, 3.2rem); }
-h3 { font-size: 1.9rem; }
+h1, h2, h3 { color: var(--strong); font-family: var(--display); font-weight: 700; line-height: 1.1; letter-spacing: -0.025em; text-wrap: balance; }
+h1 { color: var(--accent); }
+h1, .pixel { font-family: var(--pixel); font-weight: 600; letter-spacing: 0; }
+h1 { font-size: clamp(3.2rem, 8vw, 6rem); line-height: 0.85; }
+h2 { font-size: clamp(1.7rem, 3vw, 2.3rem); }
+h3 { font-size: 1.45rem; }
 p { text-wrap: pretty; }
-a { color: inherit; text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
-a:hover { text-decoration-thickness: 2px; }
-:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+strong { color: var(--strong); font-weight: 650; }
+a { color: var(--accent); text-underline-offset: 0.25em; text-decoration-thickness: 1px; }
+a:hover { background: var(--accent); color: var(--on-accent); text-decoration: none; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+::selection { background: var(--accent); color: var(--on-accent); }
 [hidden] { display: none !important; }
 
-.wrap { width: 100%; max-width: calc(var(--page) + 2 * var(--gutter)); margin-inline: auto; padding-inline: var(--gutter); }
-.page { padding-block: clamp(2.5rem, 6vw, 4.5rem); }
-.lede { max-width: 38rem; font-size: 1.2rem; color: var(--ink-soft); }
-.intro { display: grid; gap: 1.2rem; justify-items: start; }
-.soft { color: var(--ink-soft); }
-.actions { display: flex; flex-wrap: wrap; gap: 0.9rem 1.4rem; align-items: center; }
+.page { display: grid; gap: 1.5rem; width: 100%; max-width: 76rem; margin-inline: auto; padding: 1.5rem var(--gutter) 3rem; }
+.page > * { min-width: 0; }
+/* Το κείμενο κάθεται πάντα σε δικό του φόντο, ποτέ πάνω στον κώδικα που πέφτει. */
+.plate { border: 1px solid var(--line); background: var(--surface); padding: clamp(1.1rem, 3vw, 2rem); }
+.panel { border: 1px solid var(--line); background: var(--surface); }
+.bar { display: grid; gap: 0.5rem; justify-items: center; padding: 1rem 1.2rem; background: var(--surface); text-align: center; }
+.bar h1 { color: var(--strong); font-size: clamp(2.8rem, 6vw, 4rem); }
+.bar h2 { font-size: clamp(1.4rem, 2.4vw, 1.75rem); }
+.panel > .body { padding: clamp(1.2rem, 3vw, 2rem); }
+.intro { display: grid; gap: 1.1rem; justify-items: start; }
+.lede { max-width: 40rem; font-size: 1.05rem; }
+.soft { color: var(--dim); }
+.actions { display: flex; flex-wrap: wrap; gap: 0.8rem 1.6rem; align-items: center; }
 .button {
   display: inline-block;
-  padding: 0.7rem 1.2rem;
-  background: var(--ink);
-  color: #fff;
-  font-weight: 650;
+  padding: 0.55rem 1.1rem;
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
   text-decoration: none;
 }
-.button:hover { background: #2c3280; }
-.button:focus-visible { outline-color: var(--ink); }
-.sample { justify-self: start; align-self: start; padding: 0 0.45rem; border: 1px dashed currentColor; font-size: 0.875rem; }
+.button:hover { background: var(--surface); color: var(--accent); }
+.sample { justify-self: start; color: var(--dim); }
+.sample, .cap, .box .button { font-size: 0.875rem; }
+.sample::before { content: '# '; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.board { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 1fr)); gap: 2.2rem 1.5rem; }
 
-.board { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(19rem, 100%), 1fr)); gap: 2rem 1.75rem; align-items: start; }
-.painted { background: var(--paint); color: #fff; }
+/* Κουτί με τον τίτλο πάνω στο περίγραμμα, όπως στα προγράμματα του terminal. */
+.box { position: relative; border: 1px solid var(--line); background: var(--surface); padding: 1.6rem 1.3rem 1.3rem; }
+.cap { position: absolute; top: -0.85em; left: 0.8rem; padding-inline: 0.6rem; background: var(--surface); color: var(--accent); font-weight: 600; }
 
-.prose { max-width: 42rem; }
+.prose { max-width: 44rem; }
 .prose > * + * { margin-top: 1rem; }
-.prose h2 { font-size: 2rem; margin-top: 2.2rem; }
-.prose h3 { font-size: 1.5rem; margin-top: 1.6rem; }
-.prose ul, .prose ol { padding-left: 1.2rem; }
-.prose ul { list-style: disc; }
-.prose pre { padding: 1rem; overflow-x: auto; font-size: 0.9rem; }
+.prose h2 { font-size: 1.55rem; margin-top: 2rem; }
+.prose h3 { font-size: 1.25rem; margin-top: 1.6rem; }
+.prose > :first-child { margin-top: 0; }
+.prose ul, .prose ol, .dots { padding-left: 2ch; list-style: none; }
+.prose ul li, .dots li { text-indent: -2ch; }
+.prose ul li::before, .dots li::before { content: '- '; color: var(--accent); }
+.prose ol { list-style: decimal; padding-left: 3ch; }
+.prose pre { padding: 1rem; border: 1px solid var(--line); overflow-x: auto; font-size: 0.9rem; }
 .prose img { max-width: 100%; height: auto; }
+
+/* Η εντολή γράφεται γράμμα γράμμα. Μόνο CSS: χωρίς JavaScript το κείμενο υπάρχει κανονικά. */
+.prompt { color: var(--dim); white-space: nowrap; overflow: hidden; max-width: 100%; }
+.prompt b { font-weight: 400; color: var(--accent); }
+.typed { display: inline-block; vertical-align: bottom; overflow: hidden; width: calc(var(--n) * 1ch); color: var(--strong); }
+.caret { display: inline-block; width: 1ch; height: 1.2em; vertical-align: text-bottom; background: var(--accent); visibility: hidden; }
+@media (prefers-reduced-motion: no-preference) {
+  .typed { animation: type calc(var(--n) * 40ms) steps(var(--n)) both; }
+  .caret { animation: typing calc(var(--n) * 40ms + 120ms) both; }
+}
+@keyframes type { from { width: 0; } }
+@keyframes typing { from, 99% { visibility: visible; } to { visibility: hidden; } }
+
+/* Ολόγραμμα. Στα σκούρα κουτιά η λάμψη φωτίζει το φόντο (screen), στα ανοιχτά το χρωματίζει (multiply): το κείμενο μένει καθαρό. */
+.holo { --x: 50%; --y: 50%; transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform 0.25s ease-out; }
+.holo.lit { transition-duration: 0.06s; }
+.holo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  mix-blend-mode: var(--blend);
+  background:
+    repeating-linear-gradient(0deg, transparent 0 2px, rgb(0 0 0 / 0.55) 2px 4px),
+    radial-gradient(circle at var(--x) var(--y), rgb(255 255 255 / 0.35), transparent 42%),
+    linear-gradient(115deg, #3dff7f, #5ff5d0, #d4ff4f, #3dff7f, #4fd8ff, #3dff7f) var(--x) var(--y) / 280% 280%;
+  transition: opacity 0.25s;
+}
+.holo.lit::after { opacity: var(--shine); }
+.holo.glint::after { animation: glint 1.2s ease-out; }
+@keyframes glint { from { opacity: calc(var(--shine) * 1.4); background-position: 0 0, 0 0, 0% 0%; } to { opacity: 0; background-position: 0 0, 0 0, 100% 100%; } }
+
+.holo-text {
+  color: transparent;
+  background: linear-gradient(100deg, #6dff9f 20%, #7ffbe0, #e3ff7a, #7ffbe0, #6dff9f 80%) 0 0 / 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+@media (prefers-reduced-motion: no-preference) { .holo-text { animation: shift 7s linear infinite; } }
+@keyframes shift { to { background-position: 300% 0; } }
+.still .holo-text { animation-play-state: paused; }

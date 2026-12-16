@@ -1,0 +1,83 @@
+---
+// Κώδικας που πέφτει. Κάθε στήλη είναι μια αληθινή εντολή, γραμμένη κάθετα.
+// Χωρίς `inside` γεμίζει το παράθυρο πίσω από τη σελίδα, με `inside` το κουτί που το περιέχει.
+interface Props { inside?: boolean }
+const { inside = false } = Astro.props;
+---
+<canvas class:list={['rain', { inside }]} data-head={inside ? '255 255 255' : '0 70 30'} data-trail={inside ? '109 255 159' : '0 107 45'} aria-hidden="true"></canvas>
+
+<script>
+  const LINES = [
+    'git push origin main', 'SELECT * FROM omades;', 'public static void main', 'npm run dev', 'def vres_omada(opa):',
+    'while (!done) build();', 'git commit -m "v1"', 'const team = await find()', 'for dev in aueb:', 'docker compose up',
+    'import pandas as pd', 'return hackathon.win()', 'ssh guest@aueb-hub', 'JOIN members ON skill', 'if (idea) ship(it)',
+  ];
+  const SIZE = 16;
+  const COLUMN = 30;
+  const TRAIL = 22;
+  const root = document.documentElement;
+  const pick = () => LINES[Math.floor(Math.random() * LINES.length)] + '   ';
+  const speed = () => 0.25 + Math.random() * 0.5;
+
+  function rain(canvas: HTMLCanvasElement) {
+    const ctx = canvas.getContext('2d')!;
+    const { head: headColor, trail: trailColor } = canvas.dataset;
+    let drops: { text: string; row: number; speed: number }[] = [];
+    let rows = 0;
+    let width = 0;
+    let height = 0;
+
+    function draw() {
+      ctx.clearRect(0, 0, width, height);
+      drops.forEach((drop, i) => {
+        const head = Math.floor(drop.row);
+        for (let t = 0; t < TRAIL; t++) {
+          const row = head - t;
+          if (row < 0 || row > rows) continue;
+          ctx.fillStyle = t === 0 ? `rgb(${headColor})` : `rgb(${trailColor} / ${0.6 * (1 - t / TRAIL) ** 1.4})`;
+          ctx.fillText(drop.text[row % drop.text.length], i * COLUMN + COLUMN / 2, row * SIZE);
+        }
+      });
+    }
+    function resize() {
+      const scale = Math.min(devicePixelRatio, 2);
+      width = canvas.clientWidth;
+      height = canvas.clientHeight;
+      canvas.width = width * scale;
+      canvas.height = height * scale;
+      ctx.setTransform(scale, 0, 0, scale, 0, 0);
+      ctx.font = `500 ${SIZE}px 'JetBrains Mono Variable', monospace`;
+      ctx.textAlign = 'center';
+      rows = Math.ceil(height / SIZE);
+      drops = Array.from({ length: Math.ceil(width / COLUMN) }, (_, i) =>
+        drops[i] ?? { text: pick(), row: Math.random() * (rows + TRAIL), speed: speed() });
+      draw();
+    }
+    new ResizeObserver(resize).observe(canvas);
+    document.fonts.ready.then(resize);
+    return () => {
+      for (const drop of drops) {
+        drop.row += drop.speed;
+        if (drop.row - TRAIL > rows) Object.assign(drop, { text: pick(), row: -Math.random() * 12, speed: speed() });
+      }
+      draw();
+    };
+  }
+
+  const steps = [...document.querySelectorAll<HTMLCanvasElement>('.rain')].map(rain);
+  let last = 0;
+  function frame(now: number) {
+    requestAnimationFrame(frame);
+    if (now - last < 50 || root.classList.contains('still')) return;
+    last = now;
+    steps.forEach((step) => step());
+  }
+  requestAnimationFrame(frame);
+</script>
+
+<style>
+  .rain { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100%; opacity: 0.5; }
+  /* Στο hero πέφτει στις δύο άκρες, μακριά από τον τίτλο. */
+  .inside { position: absolute; z-index: 0; opacity: 0.6; mask-image: linear-gradient(90deg, #000, transparent 30% 70%, #000); }
+  @media (max-width: 48rem) { .inside { opacity: 0.22; mask-image: none; } }
+</style>

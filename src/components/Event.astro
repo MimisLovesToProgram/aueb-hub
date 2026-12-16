@@ -1,17 +1,16 @@
 ---
 import { render, type CollectionEntry } from 'astro:content';
-import { formatDate, memberName } from '../lib/data';
+import { formatDate, isPast, memberName } from '../lib/data';
 
 interface Props { event: CollectionEntry<'events'> }
 const { event } = Astro.props;
 const e = event.data;
 const { Content } = await render(event);
 ---
-<article id={event.id}>
-  <p class="when">{formatDate(e.date)}{e.endDate && ` έως ${formatDate(e.endDate)}`}</p>
-  <div class="what">
-    <h3>{e.title}</h3>
-    <p>{e.kind}, {e.place}</p>
+<article id={event.id} class="box holo">
+  <p class="cap">{formatDate(e.date)}{e.endDate && ` έως ${formatDate(e.endDate)}`}{e.time && `, ${e.time}`}</p>
+  <h3>{e.title}</h3>
+    <p>{e.kind}, {e.place}{e.host && `. Διοργάνωση: ${e.host}`}</p>
     <div class="prose"><Content /></div>
     {e.teams.map((t) => (
       <div class="team">
@@ -21,16 +20,14 @@ const { Content } = await render(event);
         {t.url && <a href={t.url}>Δες τι έφτιαξαν</a>}
       </div>
     ))}
-    {e.url && <a href={e.url}>Σελίδα του event</a>}
-    {e.example && <span class="sample">Παράδειγμα</span>}
-  </div>
+    {e.url && <a class="button" href={e.url}>{isPast(event) ? 'Σελίδα του event' : 'Πληροφορίες και εγγραφή'}</a>}
+    {e.example && <span class="sample">παράδειγμα</span>}
 </article>
 
 <style>
-  article { display: grid; gap: 0.5rem 3rem; padding-block: 1.8rem; border-top: 1px solid var(--line); scroll-margin-top: 1rem; }
-  .when { font-weight: 600; }
-  .what { display: grid; gap: 0.6rem; justify-items: start; max-width: 42rem; }
+  article { display: grid; gap: 0.8rem; justify-items: start; scroll-margin-top: 5rem; }
+  article + article { margin-top: 2.2rem; }
+  article:target { border-color: var(--accent); }
   .prose:empty { display: none; }
-  .team { display: grid; gap: 0.2rem; padding-left: 1rem; border-left: 4px solid var(--pink); }
-  @media (min-width: 48rem) { article { grid-template-columns: 14rem 1fr; } }
+  .team { display: grid; gap: 0.2rem; padding-left: 1.2rem; border-left: 3px solid var(--accent); }
 </style>
