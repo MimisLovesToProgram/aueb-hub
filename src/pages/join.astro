@@ -1,0 +1,37 @@
+---
+import Base from '../layouts/Base.astro';
+import { formUrl, REPO_URL } from '../lib/site';
+---
+<Base title="Συμμετοχή">
+  <div class="wrap page">
+    <div class="intro">
+      <h1>Γίνε μέλος</h1>
+      <p class="lede">Χρειάζεσαι μόνο λογαριασμό στο GitHub, που είναι δωρεάν. Διάλεξε όποιον τρόπο σε βολεύει· καταλήγουν στο ίδιο αποτέλεσμα.</p>
+    </div>
+    <div class="ways">
+      <section>
+        <h2>Με φόρμα</h2>
+        <p>Συμπληρώνεις όνομα, τμήμα και τι ξέρεις. Δεν χρειάζεται να ξέρεις Git.</p>
+        <a class="button" href={formUrl('member')}>Συμπλήρωσε τη φόρμα</a>
+      </section>
+      <section>
+        <h2>Με Pull Request</h2>
+        <p>Κάνεις fork, προσθέτεις ένα αρχείο με το όνομά σου και ανοίγεις PR. Καλή αφορμή για το πρώτο σου.</p>
+        <a class="button" href={`${REPO_URL}/blob/main/CONTRIBUTING.md`}>Δες τα βήματα</a>
+      </section>
+    </div>
+    <div class="prose">
+      <h2>Αφού γίνεις μέλος</h2>
+      <p><a href={formUrl('project')}>Πρόσθεσε ένα project</a> ή <a href={formUrl('opening')}>βάλε αγγελία</a>. Και τα δύο ζητούν να υπάρχει πρώτα το προφίλ σου.</p>
+      <h2>Τα στοιχεία σου</h2>
+      <p>Ό,τι γράψεις είναι δημόσιο. Βάλε μόνο όσα θέλεις να φαίνονται και μόνο για εσένα, όχι για άλλους.</p>
+      <p>Μπορείς να ζητήσεις διαγραφή όποτε θέλεις <a href={`${REPO_URL}/issues/new`}>ανοίγοντας ένα issue</a>. Το προφίλ φεύγει από το site, αλλά οι παλιές εκδόσεις μένουν στο ιστορικό του Git.</p>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .ways { display: grid; gap: 1.75rem; margin-top: 2.5rem; grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr)); }
+  .ways section { display: grid; gap: 1rem; justify-items: start; align-content: start; padding: 1.6rem; background: var(--yellow); }
+  .ways section + section { background: var(--sky); }
+</style>

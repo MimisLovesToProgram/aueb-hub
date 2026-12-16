@@ -1,0 +1,23 @@
+---
+import Base from '../layouts/Base.astro';
+import Event from '../components/Event.astro';
+import { past, upcoming } from '../lib/data';
+---
+<Base title="Events">
+  <div class="wrap page">
+    <div class="intro">
+      <h1>Events</h1>
+      <p class="lede">Hackathons, βραδιές κώδικα και τι βγήκε από το καθένα.</p>
+    </div>
+    <section>
+      <h2>Έρχονται</h2>
+      {upcoming.length ? upcoming.map((e) => <Event event={e} />) : <p>Δεν έχει οριστεί κάτι ακόμα. Αν ξέρεις κάποιο hackathon, βάλε αγγελία για ομάδα.</p>}
+    </section>
+    {past.length > 0 && <section><h2>Έγιναν</h2>{past.map((e) => <Event event={e} />)}</section>}
+  </div>
+</Base>
+
+<style>
+  section { margin-top: 3rem; }
+  h2 { margin-bottom: 1.2rem; }
+</style>

@@ -1,0 +1,36 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import { formatDate, memberName } from '../lib/data';
+
+interface Props { event: CollectionEntry<'events'> }
+const { event } = Astro.props;
+const e = event.data;
+const { Content } = await render(event);
+---
+<article id={event.id}>
+  <p class="when">{formatDate(e.date)}{e.endDate && ` έως ${formatDate(e.endDate)}`}</p>
+  <div class="what">
+    <h3>{e.title}</h3>
+    <p>{e.kind}, {e.place}</p>
+    <div class="prose"><Content /></div>
+    {e.teams.map((t) => (
+      <div class="team">
+        <p><strong>{t.name}</strong> ({t.members.map((m) => memberName(m.id)).join(', ')})</p>
+        <p>{t.built}</p>
+        {t.learned && <p>Τι έμαθαν: {t.learned}</p>}
+        {t.url && <a href={t.url}>Δες τι έφτιαξαν</a>}
+      </div>
+    ))}
+    {e.url && <a href={e.url}>Σελίδα του event</a>}
+    {e.example && <span class="sample">Παράδειγμα</span>}
+  </div>
+</article>
+
+<style>
+  article { display: grid; gap: 0.5rem 3rem; padding-block: 1.8rem; border-top: 1px solid var(--line); scroll-margin-top: 1rem; }
+  .when { font-weight: 600; }
+  .what { display: grid; gap: 0.6rem; justify-items: start; max-width: 42rem; }
+  .prose:empty { display: none; }
+  .team { display: grid; gap: 0.2rem; padding-left: 1rem; border-left: 4px solid var(--pink); }
+  @media (min-width: 48rem) { article { grid-template-columns: 14rem 1fr; } }
+</style>

@@ -1,0 +1,20 @@
+---
+import Base from '../../layouts/Base.astro';
+import ProjectItem from '../../components/ProjectItem.astro';
+import { projects } from '../../lib/data';
+import { formUrl } from '../../lib/site';
+---
+<Base title="Projects">
+  <div class="wrap page">
+    <div class="intro">
+      <h1>Projects</h1>
+      <p class="lede">Πρώτα όσα ζητάνε βοήθεια. Δεν χρειάζεται να είναι τελειωμένο το δικό σου για να μπει.</p>
+      <a class="button" href={formUrl('project')}>Πρόσθεσε το project σου</a>
+    </div>
+    <ul>{projects.map((p) => <ProjectItem project={p} level="h2" />)}</ul>
+  </div>
+</Base>
+
+<style>
+  ul { margin-top: 3rem; }
+</style>
