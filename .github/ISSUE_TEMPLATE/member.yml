@@ -1,0 +1,45 @@
+name: Γίνε μέλος
+description: Φτιάξε ή άλλαξε το προφίλ σου στο aueb hub
+title: "Νέο μέλος"
+body:
+  - type: markdown
+    attributes:
+      value: Ό,τι γράψεις εδώ είναι δημόσιο. Το προφίλ συνδέεται με τον λογαριασμό GitHub από τον οποίο στέλνεις τη φόρμα.
+  - type: input
+    attributes: { label: Όνομα, description: Όπως θέλεις να φαίνεται. Αρκεί και το μικρό. }
+    validations: { required: true }
+  - type: dropdown
+    attributes:
+      label: Τμήμα
+      options:
+        - Πληροφορικής
+        - Στατιστικής
+        - Διοικητικής Επιστήμης και Τεχνολογίας
+        - Οικονομικής Επιστήμης
+        - Διεθνών και Ευρωπαϊκών Οικονομικών Σπουδών
+        - Οργάνωσης και Διοίκησης Επιχειρήσεων
+        - Λογιστικής και Χρηματοοικονομικής
+        - Μάρκετινγκ και Επικοινωνίας
+    validations: { required: true }
+  - type: dropdown
+    attributes:
+      label: Έτος
+      options: [1ο έτος, 2ο έτος, 3ο έτος, 4ο έτος, Επί πτυχίω, Μεταπτυχιακό, Διδακτορικό, Απόφοιτος]
+    validations: { required: true }
+  - type: input
+    attributes: { label: Τι ξέρεις να κάνεις, description: "Έως 8, με κόμμα ανάμεσα.", placeholder: "Python, Figma, έρευνα αγοράς" }
+    validations: { required: true }
+  - type: input
+    attributes: { label: Τι ψάχνεις, description: Έως 140 χαρακτήρες., placeholder: Ομάδα για το πρώτο μου hackathon }
+  - type: input
+    attributes: { label: LinkedIn, placeholder: "https://www.linkedin.com/in/..." }
+  - type: input
+    attributes: { label: Προσωπικό site, placeholder: "https://..." }
+  - type: input
+    attributes: { label: Repos που θες να φαίνονται, description: "Έως 2, με κόμμα ανάμεσα.", placeholder: "username/repo" }
+  - type: checkboxes
+    attributes:
+      label: Συναίνεση
+      options:
+        - label: Τα στοιχεία είναι δικά μου και συμφωνώ να δημοσιευτούν. Ξέρω ότι μένουν στο ιστορικό του Git και μετά από διαγραφή.
+          required: true

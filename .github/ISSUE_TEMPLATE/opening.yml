@@ -1,0 +1,33 @@
+name: Βάλε αγγελία
+description: Ψάξε άτομα για project ή hackathon, ή πες ότι είσαι διαθέσιμος/η
+title: "Νέα αγγελία"
+body:
+  - type: markdown
+    attributes:
+      value: Χρειάζεται να έχεις ήδη προφίλ στο site. Η αγγελία κατεβαίνει μόνη της σε 30 ημέρες. Για ανανέωση, κάνε edit σε αυτό το issue.
+  - type: dropdown
+    attributes:
+      label: Είδος αγγελίας
+      options: [Ψάχνω άτομα για project, Ψάχνω άτομα για hackathon, Είμαι διαθέσιμος/η]
+    validations: { required: true }
+  - type: input
+    attributes: { label: Τίτλος αγγελίας, description: Έως 80 χαρακτήρες., placeholder: Εφαρμογή για κοινά έξοδα συγκατοίκων }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: Περιγραφή, description: "20 έως 400 χαρακτήρες. Τι υπάρχει ήδη και τι λείπει;" }
+    validations: { required: true }
+  - type: textarea
+    attributes:
+      label: Θέσεις ή δεξιότητες
+      description: "Μία ανά γραμμή, έως 6, έως 24 χαρακτήρες η καθεμία. Αν μια θέση καλύφθηκε, γράψε δίπλα (καλύφθηκε)."
+      placeholder: "Backend (καλύφθηκε)\nFrontend\nΈρευνα χρηστών"
+    validations: { required: true }
+  - type: input
+    attributes: { label: Πώς θα σε βρουν, description: Email ή σύνδεσμος με https. Θα είναι δημόσιο. }
+    validations: { required: true }
+  - type: input
+    attributes: { label: Χρόνος, placeholder: 4 ώρες την εβδομάδα }
+  - type: input
+    attributes: { label: Project στο site, description: "Αν υπάρχει ήδη: το τελευταίο κομμάτι της διεύθυνσής του.", placeholder: aueb-hub }
+  - type: input
+    attributes: { label: Event στο site, description: "Αν υπάρχει ήδη: το όνομα του αρχείου του στον φάκελο events, χωρίς το .md." }
