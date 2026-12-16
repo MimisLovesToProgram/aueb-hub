@@ -19,7 +19,11 @@ const people = members.map((m) => ({
       <label for="q">Ψάξε με δεξιότητα, τμήμα ή όνομα</label>
       <div><span aria-hidden="true">grep</span><input id="q" type="text" autocomplete="off" spellcheck="false" /></div>
     </div>
-    <p class="none plate" role="status" hidden>Κανένα μέλος δεν ταιριάζει. Δοκίμασε πιο γενική λέξη, π.χ. «design».</p>
+    <div class="none plate empty" role="status" hidden>
+      <p><strong>Κανένα μέλος δεν ταιριάζει</strong></p>
+      <p>Δοκίμασε πιο γενική λέξη, π.χ. «design», ή βάλε αγγελία για να σε βρουν.</p>
+      <button type="button" class="button reset">Δείξε όλα τα μέλη</button>
+    </div>
     <ul>
       {people.map(({ id, data: m, made }) => (
         <li id={id} data-member={[m.name, m.department, m.year, ...m.skills].join(' ')}>
@@ -62,6 +66,11 @@ const people = members.map((m) => ({
       if (!el.hidden) shown++;
     }
     none.hidden = shown > 0;
+  });
+  none.querySelector('.reset')!.addEventListener('click', () => {
+    input.value = '';
+    input.dispatchEvent(new Event('input'));
+    input.focus();
   });
 </script>
 

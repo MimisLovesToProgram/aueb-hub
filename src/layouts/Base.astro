@@ -5,9 +5,11 @@ import '@fontsource-variable/space-grotesk';
 import '@fontsource-variable/handjet';
 import '@fontsource-variable/jetbrains-mono';
 import '../styles/global.css';
+import Aura from '../components/Aura.astro';
+import Strips from '../components/Strips.astro';
 import Rain from '../components/Rain.astro';
 import { path, REPO_URL } from '../lib/site';
-import { daysUntil, upcoming } from '../lib/data';
+import { daysUntil, startsAt, upcoming } from '../lib/data';
 
 interface Props { title?: string; description?: string }
 const {
@@ -20,14 +22,25 @@ const nav: [href: string, label: string][] = [
   ['/projects/', 'Projects'],
   ['/events/', 'Events'],
 ];
+const tabs: [href: string, icon: string, label: string][] = [
+  ['/', '~/', 'Αρχική'],
+  ['/openings/', '[ ]', 'Αγγελίες'],
+  ['/projects/', '{ }', 'Projects'],
+  ['/events/', '31', 'Events'],
+  ['/members/', '@', 'Μέλη'],
+];
 const people: [href: string, label: string][] = [
   ['/members/', 'Όλα τα μέλη'],
   ['/join/', 'Γίνε μέλος'],
 ];
 const here = Astro.url.pathname;
+// Κάθε σελίδα κλείνει με μια λωρίδα προς το επόμενο βήμα.
+const calls = here.startsWith(path('/join/'))
+  ? { href: path('/openings/'), label: 'Δες τις αγγελίες', words: ['Βρες ομάδα', 'startup', 'hackathon', 'project'] }
+  : { href: path('/join/'), label: 'Γίνε μέλος', words: ['Γίνε μέλος', 'γράφεις κώδικα', 'σχεδιάζεις', 'έχεις ιδέα'] };
 const next = upcoming.find((e) => !e.data.example);
 const days = next ? daysUntil(next) : 0;
-const current = (href: string) => (here.startsWith(path(href)) ? 'page' : undefined);
+const current = (href: string) => ((href === '/' ? here === path('/') : here.startsWith(path(href))) ? 'page' : undefined);
 const inPeople = people.some(([href]) => current(href));
 ---
 <!doctype html>
@@ -51,19 +64,24 @@ const inPeople = people.some(([href]) => current(href));
         try { choice = localStorage.getItem('motion'); } catch {}
         const still = choice ? choice === 'off' : matchMedia('(prefers-reduced-motion: reduce)').matches;
         document.documentElement.classList.toggle('still', still);
+        // Το θέμα ακολουθεί τη συσκευή μέχρι να διαλέξει ο επισκέπτης.
+        let theme = null;
+        try { theme = localStorage.getItem('theme'); } catch {}
+        document.documentElement.classList.toggle('night', theme ? theme === 'night' : matchMedia('(prefers-color-scheme: dark)').matches);
       }
     </script>
+    <Aura />
     <Rain />
     <a class="skip" href="#main">Πήγαινε στο περιεχόμενο</a>
     {next && days <= 14 && (
-      <a class="strip deep" href={path(`/events/#${next.id}`)}>{next.data.title}, {days <= 0 ? 'σήμερα' : days === 1 ? 'αύριο' : `σε ${days} ημέρες`}{next.data.time && ` ${next.data.time}`}</a>
+      <a class="strip deep" href={path(`/events/#${next.id}`)}>{next.data.title}, {days <= 0 ? 'σήμερα' : days === 1 ? 'αύριο' : `σε ${days} ημέρες`}{next.data.time && ` ${next.data.time}`}<span class="count" data-start={startsAt(next)} aria-hidden="true"></span></a>
     )}
     <header>
       <div class="row">
         <a class="name" href={path('/')}>aueb hub</a>
         <nav aria-label="Κύριο μενού">
           <ul>
-            <li class="home"><a href={path('/')} data-scramble aria-current={here === path('/') ? 'page' : undefined}>Αρχική</a></li>
+            <li><a href={path('/')} data-scramble aria-current={here === path('/') ? 'page' : undefined}>Αρχική</a></li>
             <li>
               <details class="menu">
                 <summary class:list={{ on: inPeople }}>Μέλη</summary>
@@ -71,23 +89,48 @@ const inPeople = people.some(([href]) => current(href));
               </details>
             </li>
             {nav.map(([href, label]) => <li><a href={path(href)} data-scramble aria-current={current(href)}>{label}</a></li>)}
-            <li><a href={path('/#cmd')} data-scramble>Αναζήτηση</a></li>
           </ul>
         </nav>
+        <div class="tools">
+          <a href={path('/#cmd')} data-scramble>Αναζήτηση</a>
+          <button type="button" class="theme" hidden></button>
+        </div>
       </div>
     </header>
     <main id="main"><slot /></main>
+    {here !== path('/') && <Strips strips={[calls]} />}
     <footer class="deep">
       <div class="row">
         <p>Ανεξάρτητη πρωτοβουλία φοιτητών. Δεν είναι επίσημη σελίδα του Οικονομικού Πανεπιστημίου Αθηνών.</p>
         <p class="links"><a href={REPO_URL}>Ο κώδικας στο GitHub</a> <a href={`${REPO_URL}/issues/new`}>Επικοινωνία</a> <button type="button" class="motion" hidden></button></p>
       </div>
     </footer>
+    <nav class="tabs" aria-label="Μενού">
+      <ul>{tabs.map(([href, icon, label]) => <li><a href={path(href)} aria-current={current(href)}><b aria-hidden="true">{icon}</b>{label}</a></li>)}</ul>
+    </nav>
   </body>
 </html>
 
 <script>
   import '../lib/holo';
+  import '../lib/goo';
+  import '../lib/pixels';
+
+  // Αντίστροφη μέτρηση ως το επόμενο event. Με παύση κίνησης δείχνει μόνο ώρες και λεπτά.
+  const count = document.querySelector<HTMLElement>('.count');
+  if (count?.dataset.start) {
+    const start = Date.parse(count.dataset.start);
+    const two = (n: number) => String(Math.floor(n)).padStart(2, '0');
+    const tick = () => {
+      const left = (start - Date.now()) / 1000;
+      if (left <= 0) return void (count.textContent = '');
+      const days = Math.floor(left / 86400);
+      const seconds = document.documentElement.classList.contains('still') ? '' : `:${two(left % 60)}`;
+      count.textContent = `-${days ? `${days}ημ ` : ''}${two((left / 3600) % 24)}:${two((left / 60) % 60)}${seconds}`;
+    };
+    tick();
+    setInterval(tick, 1000);
+  }
 
   // Το μενού «Μέλη» κλείνει με Escape ή κλικ έξω από αυτό.
   const menu = document.querySelector<HTMLDetailsElement>('.menu')!;
@@ -111,9 +154,27 @@ const inPeople = people.some(([href]) => current(href));
     label();
   });
 
-  // Στο hover τα γράμματα ανακατεύονται και ξαναμπαίνουν στη θέση τους. Ίσο πλάτος, άρα δεν κουνιέται τίποτα.
+  const theme = document.querySelector<HTMLButtonElement>('.theme')!;
+  const themeLabel = () => (theme.textContent = root.classList.contains('night') ? 'Φωτεινό' : 'Σκούρο');
+  const setNight = (night: boolean) => {
+    root.classList.toggle('night', night);
+    themeLabel();
+    dispatchEvent(new Event('themechange'));
+  };
+  theme.hidden = false;
+  themeLabel();
+  theme.addEventListener('click', () => {
+    setNight(!root.classList.contains('night'));
+    try { localStorage.setItem('theme', root.classList.contains('night') ? 'night' : 'day'); } catch {}
+  });
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (event) => {
+    try { if (localStorage.getItem('theme')) return; } catch {}
+    setNight(event.matches);
+  });
+
+  // Στο hover ένα κύμα από pixels περνά πάνω από τη λέξη. Ίσο πλάτος, άρα δεν κουνιέται τίποτα.
   if (matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) {
-    const noise = '#$%&/<>=+*01';
+    const wave = '█▓▒░';
     document.querySelectorAll<HTMLElement>('[data-scramble]').forEach((el) => {
       const word = el.textContent!;
       el.setAttribute('aria-label', word);
@@ -124,8 +185,8 @@ const inPeople = people.some(([href]) => current(href));
         clearInterval(timer);
         timer = window.setInterval(() => {
           done += 0.5;
-          el.textContent = [...word].map((c, i) => (i < done ? c : noise[Math.floor(Math.random() * noise.length)])).join('');
-          if (done >= word.length) clearInterval(timer);
+          el.textContent = [...word].map((c, i) => (wave[Math.floor(done) - i] ?? c)).join('');
+          if (done >= word.length + wave.length) clearInterval(timer);
         }, 30);
       });
     });
@@ -137,33 +198,41 @@ const inPeople = people.some(([href]) => current(href));
   .skip:focus { left: 1rem; top: 0.5rem; z-index: 3; padding: 0.4rem 1rem; background: var(--accent); color: var(--on-accent); }
   .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 2rem; width: 100%; max-width: 76rem; margin-inline: auto; padding-inline: var(--gutter); }
   .strip { display: block; padding: 0.35rem var(--gutter); background: var(--surface); color: var(--strong); font: 600 0.9375rem/1.5 var(--mono); text-align: center; text-decoration: none; }
+  .count:not(:empty) { margin-left: 2ch; color: var(--accent); white-space: nowrap; }
   .strip:hover { text-decoration: underline; }
   .strip:focus-visible { outline-offset: -3px; }
-  header { position: sticky; top: 0; z-index: 2; background: #fff; border-bottom: 1px solid var(--line); }
+  header { position: sticky; top: 0; z-index: 2; background: var(--surface); border-bottom: 1px solid var(--line); }
   .name { padding-block: 0.6rem; font: 700 2rem/1 var(--pixel); text-decoration: none; }
-  nav { font: 500 0.9375rem/1.6 var(--mono); }
+  header nav { margin-left: auto; }
+  nav, .tools { font: 500 0.9375rem/1.6 var(--mono); }
   nav > ul { display: flex; flex-wrap: wrap; gap: 0 0.3rem; }
-  nav a, summary { display: block; padding: 0.6rem 0.75rem; color: var(--ink); text-decoration: none; cursor: pointer; }
-  nav a:hover, summary:hover { background: var(--accent); color: var(--on-accent); }
+  .tools { display: flex; align-items: center; gap: 0.5rem; }
+  .theme { min-width: 10ch; padding: 0.25rem 0.6rem; border: 1px solid var(--line); background: none; color: var(--ink); font: inherit; cursor: pointer; }
+  .theme:hover { background: var(--accent); color: var(--on-accent); }
+  .tabs { display: none; }
+  nav a, .tools a, summary { display: block; padding: 0.6rem 0.75rem; color: var(--ink); text-decoration: none; cursor: pointer; }
+  nav a:hover, .tools a:hover, summary:hover { background: var(--accent); color: var(--on-accent); }
   nav a[aria-current], summary.on { box-shadow: inset 0 -3px var(--accent); }
   .menu { position: relative; }
   summary { list-style: none; }
   summary::-webkit-details-marker { display: none; }
   summary::after { content: ''; display: inline-block; margin-left: 0.6ch; border: 0.3em solid transparent; border-top-color: currentColor; translate: 0 0.15em; }
-  .menu ul { position: absolute; top: 100%; left: 0; min-width: 12rem; border: 1px solid var(--line); background: #fff; }
+  .menu ul { position: absolute; top: 100%; left: 0; min-width: 12rem; border: 1px solid var(--line); background: var(--surface); }
   main { flex: 1; }
   footer { background: var(--surface); font-size: 0.9375rem; }
   footer .row { gap: 0.6rem 2rem; padding-block: 1.2rem; }
   .links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.4rem; align-items: center; }
   .motion { padding: 0.2rem 0.7rem; border: 1px solid currentColor; background: none; color: var(--accent); font: inherit; cursor: pointer; }
   .motion:hover { background: var(--accent); color: var(--on-accent); }
-  @media (max-width: 48rem) {
-    .row { padding-inline: 0.6rem; }
-    header { position: relative; }
-    .name { padding: 0.5rem 0.4rem 0; }
-    nav { font-size: 0.875rem; }
-    nav a, summary { padding: 0.55rem 0.4rem; }
-    nav > ul { gap: 0; }
-    .home { display: none; } /* το λογότυπο πάει στην αρχική */
+  /* Στο κινητό το μενού είναι μπάρα κάτω, εκεί που φτάνει ο αντίχειρας. */
+  @media (max-width: 54rem) {
+    header nav { display: none; }
+    footer { padding-bottom: calc(4.2rem + env(safe-area-inset-bottom)); }
+    .tabs { display: block; position: fixed; inset: auto 0 0; z-index: 4; padding-bottom: env(safe-area-inset-bottom); background: var(--surface); border-top: 1px solid var(--line); font-size: 0.75rem; }
+    .tabs ul { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; }
+    .tabs a { display: grid; justify-items: center; padding: 0.5rem 0 0.55rem; line-height: 1.3; }
+    .tabs b { font: 600 1.5rem/1 var(--pixel); white-space: pre; }
+    .tabs a[aria-current] { color: var(--accent); box-shadow: inset 0 3px var(--accent); font-weight: 700; }
+    .tabs a:hover { background: none; color: var(--accent); }
   }
 </style>

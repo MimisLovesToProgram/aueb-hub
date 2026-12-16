@@ -23,6 +23,7 @@ const seatsText =
   ) : (
     <div class="mono">
       <p><strong>{seatsText}</strong></p>
+      <div class="meter" aria-hidden="true">{o.seats.map((_, i) => <i class:list={{ full: i < o.seats.length - free }}></i>)}</div>
       <ul aria-label="Θέσεις">
         {o.seats.map((s) => (
           <li class:list={{ taken: s.taken }}>
@@ -49,6 +50,9 @@ const seatsText =
   .box :is(h2, h3) { font-size: 1.45rem; color: var(--accent); }
   .box .mono { font-size: 0.875rem; }
   .mark { color: var(--accent); white-space: pre; }
+  .meter { display: flex; gap: 4px; margin-block: 0.5rem 0.7rem; }
+  .meter i { flex: 1; height: 0.7rem; border: 1px solid var(--accent); }
+  .meter .full { background: var(--accent); }
   .taken { color: var(--dim); }
   .taken .role { text-decoration: line-through; }
   .skills { display: flex; flex-wrap: wrap; gap: 0.2rem 1.2rem; }

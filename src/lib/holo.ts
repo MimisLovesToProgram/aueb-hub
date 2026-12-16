@@ -34,3 +34,5 @@ boxes.forEach((box) => {
     box.style.setProperty('--ry', '0deg');
   });
 });
+
+export {};

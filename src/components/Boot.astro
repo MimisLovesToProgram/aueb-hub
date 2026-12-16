@@ -1,0 +1,36 @@
+---
+// Εισαγωγή της αρχικής: το σύστημα «ανοίγει» και τρία στρώματα φεύγουν προς τα πάνω.
+// Παίζει μία φορά ανά επίσκεψη. Χωρίς JavaScript ή με παύση κίνησης δεν εμφανίζεται καθόλου.
+interface Props { lines: string[] }
+const { lines } = Astro.props;
+---
+<script is:inline>
+  try {
+    const root = document.documentElement;
+    if (!sessionStorage.getItem('intro') && !root.classList.contains('still') && !location.hash) root.classList.add('booting');
+    sessionStorage.setItem('intro', '1');
+  } catch {}
+</script>
+<div class="boot mono" aria-hidden="true">
+  <i class="mint"></i><i class="deep"></i>
+  <div class="dark">
+    {lines.map((line, i) => <p style={`--i:${i}`}>{line} <b>ok</b></p>)}
+    <span></span>
+  </div>
+</div>
+
+<style>
+  .boot { display: none; }
+  :global(.booting) .boot { display: block; position: fixed; inset: 0; z-index: 10; pointer-events: none; overflow: hidden; animation: gone 0s 1.9s forwards; }
+  .boot > * { position: absolute; inset: 0; background: var(--surface); animation: sweep 0.55s 1.05s cubic-bezier(0.7, 0, 0.2, 1) both; }
+  .boot > .deep { animation-delay: 1.17s; }
+  .boot > .mint { animation-delay: 1.29s; }
+  .dark { display: grid; align-content: center; justify-content: center; gap: 0.5rem; font-size: 1.05rem; }
+  p { white-space: pre; animation: show 0s calc(var(--i) * 0.16s + 0.1s) both; }
+  b { color: var(--accent); }
+  span { height: 0.7rem; margin-top: 0.6rem; background: repeating-linear-gradient(90deg, var(--accent) 0 0.6rem, transparent 0.6rem 0.8rem); animation: load 0.85s 0.1s steps(12) both; }
+  @keyframes show { from { visibility: hidden; } }
+  @keyframes load { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+  @keyframes sweep { to { transform: translateY(-101%); } }
+  @keyframes gone { to { visibility: hidden; } }
+</style>

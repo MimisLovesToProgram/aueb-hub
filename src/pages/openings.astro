@@ -19,7 +19,11 @@ const filters = [['all', 'Όλες'], ['project', 'Projects'], ['hackathon', 'Ha
         </div>
       )}
       <div class="board">{openings.map((o) => <Opening opening={o} level="h2" />)}</div>
-      <p class="none plate" role="status" hidden={openings.length > 0}>Δεν υπάρχει ανοιχτή αγγελία εδώ. Βάλε την πρώτη.</p>
+      <div class="none plate empty" role="status" hidden={openings.length > 0}>
+        <p><strong>Καμία ανοιχτή αγγελία εδώ</strong></p>
+        <p>Γράψε τι φτιάχνεις και τι σου λείπει. Φαίνεται για {OPENING_DAYS} ημέρες.</p>
+        <a class="button" href={formUrl('opening')}>Βάλε την πρώτη</a>
+      </div>
   </div>
   </div>
 </Base>

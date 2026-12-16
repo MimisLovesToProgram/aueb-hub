@@ -1,0 +1,24 @@
+---
+// Ολογραφικό φόντο: τέσσερις λάμψεις που αργοκινούνται και μια δέσμη φωτός που περνά διαγώνια.
+// Κινείται μόνο με transform, ώστε ο browser να μην ξαναζωγραφίζει τη σελίδα.
+---
+<div class="aura" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b></div>
+
+<style>
+  .aura { --a: #5dffa0; --b: #7df3e1; --c: #c9ff9a; --d: #9fe0ff; --power: 0.5; position: fixed; inset: 0; z-index: -2; overflow: hidden; pointer-events: none; }
+  :global(.night) .aura { --a: #00a84a; --b: #00968a; --c: #5f8f00; --d: #006f9c; --power: 0.42; }
+  i { position: absolute; width: 75vmax; aspect-ratio: 1; border-radius: 50%; opacity: var(--power); background: radial-gradient(closest-side, var(--glow), transparent); }
+  i:nth-child(1) { --glow: var(--a); top: -35vmax; left: -25vmax; }
+  i:nth-child(2) { --glow: var(--b); top: -20vmax; right: -30vmax; }
+  i:nth-child(3) { --glow: var(--c); bottom: -40vmax; left: -15vmax; }
+  i:nth-child(4) { --glow: var(--d); bottom: -35vmax; right: -20vmax; }
+  b { position: absolute; inset: -60% -20%; opacity: var(--power); background: linear-gradient(112deg, transparent 38%, var(--b) 45%, var(--c) 50%, var(--a) 55%, transparent 62%); }
+  @media (prefers-reduced-motion: no-preference) {
+    i { animation: drift 24s ease-in-out infinite alternate; }
+    i:nth-child(even) { animation-direction: alternate-reverse; animation-duration: 31s; }
+    b { animation: beam 26s ease-in-out infinite alternate; }
+  }
+  :global(.still) :is(i, b) { animation-play-state: paused; }
+  @keyframes drift { from { transform: translate(-6vmax, 5vmax) scale(0.92); } to { transform: translate(12vmax, -4vmax) scale(1.12); } }
+  @keyframes beam { from { transform: translateX(-45%); } to { transform: translateX(45%); } }
+</style>

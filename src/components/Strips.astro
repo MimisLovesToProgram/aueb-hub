@@ -1,0 +1,43 @@
+---
+// Λωρίδες σε προοπτική με κείμενο που τρέχει. Γεμίζουν με φως στο hover και οδηγούν σε σελίδα.
+// Κάθε δεύτερη λέξη είναι μόνο περίγραμμα.
+interface Props { strips: { href: string; label: string; words: string[] }[] }
+const { strips } = Astro.props;
+---
+<nav class="strips" aria-label="Γρήγορες διαδρομές">
+  {strips.map(({ href, label, words }, i) => {
+    // Αρκετές επαναλήψεις ώστε το μισό κείμενο να γεμίζει πάντα τη λωρίδα.
+    const times = Math.ceil(90 / words.join('  ').length);
+    const half = Array.from({ length: times }, () => words).flat();
+    const line = half.length % 2 ? [...half, ...half] : half;
+    return (
+      <a class:list={['strip', ['deep', 'dark', 'mint'][i % 3]]} href={href} aria-label={label}>
+        <span class="run" aria-hidden="true" style={`--t:${line.join('  ').length * 0.3}s`}>
+          {[0, 1].map(() => <span>{line.map((w, n) => <span class:list={{ hollow: n % 2 }}>{w}</span>)}</span>)}
+        </span>
+      </a>
+    );
+  })}
+</nav>
+
+<style>
+  .strips { display: grid; gap: 0.5rem; padding-block: 1.4rem; overflow: hidden; perspective: 46rem; width: 100%; }
+  .strip {
+    position: relative; display: block; margin-inline: -16% -8%; padding-block: 0.5rem; overflow: hidden;
+    background: linear-gradient(var(--accent) 0 0) left / 0% 100% no-repeat var(--surface);
+    color: var(--strong); font: 700 clamp(1.8rem, 5vw, 3.4rem) / 1.15 var(--display); letter-spacing: -0.03em;
+    text-decoration: none; white-space: nowrap; transform: rotateY(-14deg); transition: background-size 0.2s ease-out, color 0.2s;
+  }
+  .strip:is(:hover, :focus-visible) { background-size: 100% 100%; color: var(--on-accent); }
+  .strip:focus-visible { outline-offset: -4px; outline-color: var(--on-accent); }
+  .run { display: flex; width: max-content; }
+  .run > span { display: flex; }
+  .run > span > span { padding-right: 0.5em; }
+  @media (prefers-reduced-motion: no-preference) {
+    .run { animation: run var(--t) linear infinite; }
+    .strip:nth-child(even) .run { animation-direction: reverse; }
+    .strip:is(:hover, :focus-visible) .run { animation-play-state: paused; }
+  }
+  :global(.still) .run { animation-play-state: paused; }
+  @keyframes run { to { transform: translateX(-50%); } }
+</style>
