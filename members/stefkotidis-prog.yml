@@ -1,0 +1,14 @@
+name: Στέφανος Κωτίδης
+department: Διοικητικής Επιστήμης και Τεχνολογίας
+year: 2ο έτος
+skills:
+  - Java
+  - Research
+  - SQL
+  - Data Systems
+github: stefkotidis-prog
+linkedin: https://www.linkedin.com/in/stefanos-kotidis-a936203b0/
+website: https://stefkotidis-prog.github.io
+repos:
+  - stefkotidis-prog/commit-analyzer
+  - stefkotidis-prog/raft-kv-store
